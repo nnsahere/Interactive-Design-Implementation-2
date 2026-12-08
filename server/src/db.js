@@ -1,7 +1,3 @@
-// Koneksi ke MySQL.
-// - Lokal  : pakai DB_HOST, DB_USER, dst. dari file .env
-// - Deploy : kalau ada MYSQL_URL (otomatis dari Railway), itu yang dipakai
-import mysql from "mysql2/promise";
 import mysql from "mysql2/promise";
 
 const common = { waitForConnections: true, connectionLimit: 10, charset: "utf8mb4", timezone: "Z" };
