@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: #f5f6fa;
+    color: #0e1b3d;
+    font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  a {
+    text-decoration: none;
+  }
+  body { min-width: 320px; font-weight: 500; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #8e5bf6; outline-offset: 2px; }
+}

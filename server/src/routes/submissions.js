@@ -1,0 +1,166 @@
+// =============================================================
+// submissions.js — Rute Penyelenggara: simpan pengajuan setelah bayar, lihat pengajuan sendiri.
+// =============================================================
+import { Router } from "express";
+import { pool } from "../db.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
+import { fail, ok, str, toSubmissionDto, wrap } from "../util.js";
+
+export const submissionsRouter = Router();
+
+submissionsRouter.use(requireAuth, requireRole("Penyelenggara", "Admin"));
+
+async function findByPayment(paymentReference) {
+  const [rows] = await pool.execute(
+    "SELECT * FROM submissions WHERE payment_reference = ? LIMIT 1",
+    [paymentReference],
+  );
+  return rows[0] ?? null;
+}
+
+// POST /api/submissions  -> simpan pengajuan setelah pembayaran
+submissionsRouter.post(
+  "/",
+  wrap(async (req, res) => {
+    const body = req.body ?? {};
+    const data = {
+      title: str(body.title, 200),
+      category: str(body.category, 50),
+      fee: str(body.fee, 30) || "Gratis",
+      date: str(body.date, 60),
+      time: str(body.time, 40),
+      place: str(body.place, 200),
+      description: str(body.description, 2000) || null,
+      organizerName: str(body.organizerName, 120),
+      organizerPhone: str(body.organizerPhone, 30) || null,
+      plan: body.plan === "Featured" ? "Featured" : "Standar",
+      paymentReference: str(body.paymentReference, 60) || null,
+    };
+
+    const missing = ["title", "category", "date", "time", "place", "organizerName"].filter(
+      (field) => !data[field],
+    );
+    if (missing.length) {
+      return fail(res, 422, `Data belum lengkap: ${missing.join(", ")}.`);
+    }
+
+    // Idempotent: referensi pembayaran yang sama tidak membuat pengajuan ganda.
+    if (data.paymentReference) {
+      const existing = await findByPayment(data.paymentReference);
+      if (existing) {
+        if (existing.user_id !== req.user.id) {
+          return fail(res, 409, "Referensi pembayaran ini sudah dipakai.");
+        }
+        return ok(res, toSubmissionDto(existing), "Pengajuan sudah tersimpan.");
+      }
+    }
+
+    let insertId;
+    try {
+      const [result] = await pool.execute(
+        `INSERT INTO submissions
+          (user_id, title, category, fee, event_date, event_time, place, description,
+           organizer_name, organizer_phone, plan, payment_reference)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          req.user.id,
+          data.title,
+          data.category,
+          data.fee,
+          data.date,
+          data.time,
+          data.place,
+          data.description,
+          data.organizerName,
+          data.organizerPhone,
+          data.plan,
+          data.paymentReference,
+        ],
+      );
+      insertId = result.insertId;
+    } catch (error) {
+      if (error.code === "ER_DUP_ENTRY" && data.paymentReference) {
+        const existing = await findByPayment(data.paymentReference);
+        if (existing && existing.user_id === req.user.id) {
+          return ok(res, toSubmissionDto(existing), "Pengajuan sudah tersimpan.");
+        }
+        return fail(res, 409, "Referensi pembayaran ini sudah dipakai.");
+      }
+      throw error;
+    }
+
+    const yymm = new Date().toISOString().slice(2, 4) + new Date().toISOString().slice(5, 7);
+    const reference = `PGJ-${yymm}-${String(insertId).padStart(4, "0")}`;
+    await pool.execute("UPDATE submissions SET reference = ? WHERE id = ?", [reference, insertId]);
+
+    const [rows] = await pool.execute("SELECT * FROM submissions WHERE id = ?", [insertId]);
+    return ok(res, toSubmissionDto(rows[0]), "Pengajuan tersimpan.", 201);
+  }),
+);
+
+// GET /api/submissions/mine  -> hanya milik user yang login
+submissionsRouter.get(
+  "/mine",
+  wrap(async (req, res) => {
+    const [rows] = await pool.execute(
+      "SELECT * FROM submissions WHERE user_id = ? ORDER BY id DESC",
+      [req.user.id],
+    );
+    return ok(res, rows.map(toSubmissionDto));
+  }),
+);
+
+// Ambil id dari URL dan pastikan pengajuan itu MILIK user yang login.
+async function findOwn(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    fail(res, 400, "ID pengajuan tidak valid.");
+    return null;
+  }
+  const [rows] = await pool.execute("SELECT * FROM submissions WHERE id = ? AND user_id = ?", [id, req.user.id]);
+  if (!rows[0]) {
+    fail(res, 404, "Pengajuan tidak ditemukan.");
+    return null;
+  }
+  return rows[0];
+}
+
+// PATCH /api/submissions/:id  -> penyelenggara mengedit event miliknya.
+// Setelah diedit, status kembali "Menunggu" supaya admin memeriksa ulang.
+submissionsRouter.patch(
+  "/:id",
+  wrap(async (req, res) => {
+    const row = await findOwn(req, res);
+    if (!row) return;
+    const body = req.body ?? {};
+    const data = {
+      title: str(body.title, 200) || row.title,
+      category: str(body.category, 50) || row.category,
+      fee: str(body.fee, 30) || row.fee,
+      date: str(body.date, 60) || row.event_date,
+      time: str(body.time, 40) || row.event_time,
+      place: str(body.place, 200) || row.place,
+      description: typeof body.description === "string" ? str(body.description, 2000) || null : row.description,
+    };
+    await pool.execute(
+      `UPDATE submissions
+       SET title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?,
+           status = 'Menunggu', reject_reason = NULL, reviewed_at = NULL, reviewed_by = NULL
+       WHERE id = ?`,
+      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description, row.id],
+    );
+    const [rows] = await pool.execute("SELECT * FROM submissions WHERE id = ?", [row.id]);
+    return ok(res, toSubmissionDto(rows[0]), "Perubahan disimpan, menunggu verifikasi ulang admin.");
+  }),
+);
+
+// DELETE /api/submissions/:id  -> penyelenggara menghapus event miliknya
+submissionsRouter.delete(
+  "/:id",
+  wrap(async (req, res) => {
+    const row = await findOwn(req, res);
+    if (!row) return;
+    await pool.execute("DELETE FROM submissions WHERE id = ?", [row.id]);
+    return ok(res, { id: row.id }, "Event dihapus.");
+  }),
+);

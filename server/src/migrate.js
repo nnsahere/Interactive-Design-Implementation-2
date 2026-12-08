@@ -1,0 +1,16 @@
+// Membuat tabel (users, submissions) kalau belum ada.
+// Dijalankan otomatis sebelum server menyala (lihat "start" di package.json),
+// jadi saat deploy tidak perlu menjalankan schema.sql secara manual.
+import "dotenv/config";
+import { readFile } from "node:fs/promises";
+import { pool } from "./db.js";
+
+const sql = await readFile(new URL("../schema.sql", import.meta.url), "utf8");
+const statements = sql
+  .split(";")
+  .map((part) => part.trim())
+  .filter((part) => /CREATE TABLE/i.test(part)); // lewati CREATE DATABASE / USE
+
+for (const statement of statements) await pool.query(statement);
+console.log(`Migrasi selesai (${statements.length} tabel dicek).`);
+await pool.end();

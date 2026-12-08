@@ -1,0 +1,446 @@
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100dvh;
+    background: #f5f6fa;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+.login-page {
+  display: flex;
+  width: 100%;
+  min-height: 100dvh;
+  background: #fff;
+  color: #0e1b3d;
+}
+:where(.login-page) .brand-panel {
+  position: relative;
+  display: flex;
+  width: 44.444%;
+  min-height: 100dvh;
+  flex: 0 0 44.444%;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 56px;
+  background: #0e1b3d;
+}
+:where(.login-page) .circle {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+:where(.login-page) .circle-a {
+  top: -110px;
+  left: 330px;
+  width: 420px;
+  height: 420px;
+}
+:where(.login-page) .circle-b {
+  top: -20px;
+  left: 440px;
+  width: 260px;
+  height: 260px;
+}
+:where(.login-page) .brand {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+}
+:where(.login-page) .brand span {
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+:where(.login-page) .brand-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 512px;
+  margin-bottom: calc((100dvh - 800px) * 0.48 + 312px);
+}
+:where(.login-page) .brand-copy h1 {
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 52px;
+  letter-spacing: -1.8px;
+}
+:where(.login-page) .brand-copy p {
+  margin-top: 16px;
+  color: #c5cde8;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 25px;
+}
+:where(.login-page) .form-panel {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 64px clamp(40px, 5.55vw, 80px);
+  background: #f5f6fa;
+}
+:where(.login-page) .login-form {
+  display: flex;
+  width: min(440px, 100%);
+  flex-direction: column;
+  gap: 20px;
+}
+:where(.login-page) .form-heading h2 {
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-size: 35px;
+  font-weight: 800;
+  line-height: 36px;
+  letter-spacing: -1px;
+}
+:where(.login-page) .form-heading p {
+  margin-top: 20px;
+  color: #55607f;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500;
+  font-size: 15px;
+  font-weight: 500;
+}
+:where(.login-page) .role-tabs {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  background: #eaecf4;
+}
+:where(.login-page) .role-tab {
+  height: 40px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #55607f;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+:where(.login-page) .role-tab.active {
+  background: #fff;
+  color: #0e1b3d;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgb(14 27 61 / 4%);
+}
+:where(.login-page) .field {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+:where(.login-page) .field > span:first-child {
+  color: #2b3558;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700;
+  font-size: 13px;
+  font-weight: 700;
+}
+:where(.login-page) .field input {
+  width: 100%;
+  height: 52px;
+  border: 1px solid #d5daea;
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+  padding: 0 16px;
+  color: #2b3558;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500;
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+:where(.login-page) .field input::placeholder {
+  color: #8a93af;
+  opacity: 1;
+}
+:where(.login-page) .field input:focus {
+  border-color: #8e5bf6;
+  box-shadow: 0 0 0 3px rgb(142 91 246 / 12%);
+}
+:where(.login-page) .password-wrap {
+  position: relative;
+  display: block;
+}
+:where(.login-page) .password-wrap input {
+  padding-right: 52px;
+}
+:where(.login-page) .password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  cursor: pointer;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+:where(.login-page) .password-toggle[aria-pressed="true"] img {
+  opacity: 0.55;
+}
+:where(.login-page) .options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+:where(.login-page) .remember {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 8px;
+  color: #2b3558;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600;
+  font-size: 13px;
+  font-weight: 600;
+}
+:where(.login-page) .remember input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+:where(.login-page) .checkmark {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1.5px solid #b8bfd6;
+  border-radius: 5px;
+  background: transparent;
+}
+:where(.login-page) .remember input:checked + .checkmark {
+  border-color: #8e5bf6;
+  background: #8e5bf6;
+}
+:where(.login-page) .remember input:checked + .checkmark::after {
+  width: 5px;
+  height: 9px;
+  content: "";
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: translateY(-1px) rotate(45deg);
+}
+:where(.login-page) .remember input:focus-visible + .checkmark {
+  outline: 3px solid rgb(142 91 246 / 20%);
+}
+:where(.login-page) .text-link, :where(.login-page) .form-links button {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+:where(.login-page) .text-link {
+  color: #2447d6;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700;
+  font-size: 13px;
+  font-weight: 700;
+}
+:where(.login-page) .primary-button {
+  display: flex;
+  width: 100%;
+  height: 54px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #8e5bf6, #be55f7);
+  color: #fff;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgb(154 88 246 / 0%);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+:where(.login-page) .primary-button:hover {
+  box-shadow: 0 8px 18px rgb(154 88 246 / 20%);
+  transform: translateY(-1px);
+}
+:where(.login-page) .primary-button:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+:where(.login-page) .divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:where(.login-page) .divider span {
+  height: 1px;
+  flex: 1;
+  background: #e3e6ef;
+}
+:where(.login-page) .divider p {
+  color: #55607f;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600;
+  font-size: 12px;
+  font-weight: 600;
+}
+:where(.login-page) .google-button {
+  display: flex;
+  width: 100%;
+  height: 52px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #d5daea;
+  border-radius: 14px;
+  background: #fff;
+  color: #0e1b3d;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700;
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+:where(.login-page) .google-button:hover {
+  border-color: #b8bfd6;
+  background: #fafbff;
+}
+:where(.login-page) .google-g {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 999px;
+  background: #eef0f6;
+  color: #2b3558;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-size: 12px;
+  font-weight: 800;
+}
+:where(.login-page) .form-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  font-size: 14px;
+  line-height: normal;
+}
+:where(.login-page) .form-links p {
+  color: #55607f;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500;
+  font-weight: 500;
+}
+:where(.login-page) .form-links p button {
+  color: #2447d6;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800;
+  font-weight: 800;
+}
+:where(.login-page) .form-links > button {
+  color: #2b3558;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700;
+  font-weight: 700;
+}
+:where(.login-page) button:focus-visible, :where(.login-page) a:focus-visible {
+  outline: 3px solid rgb(142 91 246 / 35%);
+  outline-offset: 3px;
+}
+:where(.login-page) .toast {
+  position: fixed;
+  z-index: 10;
+  top: 20px;
+  right: 20px;
+  max-width: min(340px, calc(100vw - 40px));
+  padding: 12px 16px;
+  border: 1px solid #d5daea;
+  border-radius: 12px;
+  opacity: 0;
+  background: #fff;
+  color: #2b3558;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+  box-shadow: 0 10px 30px rgb(14 27 61 / 10%);
+}
+:where(.login-page) .toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (max-width: 1100px) {
+:where(.login-page) .brand-panel {
+    padding: 44px;
+  }
+:where(.login-page) .brand-copy h1 {
+    font-size: 40px;
+    line-height: 45px;
+  }
+:where(.login-page) .form-panel {
+    padding-inline: 44px;
+  }
+}
+@media (max-width: 820px) {
+:where(.login-page) .brand-panel {
+    display: none;
+  }
+:where(.login-page) .form-panel {
+    min-height: 100dvh;
+    padding: 48px 24px;
+  }
+}
+@media (max-width: 480px) {
+:where(.login-page) .form-panel {
+    align-items: flex-start;
+    padding: 36px 20px;
+  }
+:where(.login-page) .login-form {
+    gap: 18px;
+  }
+:where(.login-page) .form-heading h2 {
+    font-size: 30px;
+    line-height: 34px;
+  }
+:where(.login-page) .role-tab {
+    font-size: 12px;
+  }
+:where(.login-page) .options {
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+:where(.login-page) *, :where(.login-page) *::before, :where(.login-page) *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
