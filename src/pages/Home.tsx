@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AccountLink, { PengajuanLink } from "./AccountLink";
+import { canSubmitEvents } from "../lib/auth";
 import { useAllEvents, type EventItem } from "../data/events";
 import { useFavorites } from "../lib/favorites";
 import "../styles/home.css";
@@ -225,12 +226,12 @@ export default function Home() {
               </Link>
               {/* Pengajuan: di samping Favorit, khusus Penyelenggara */}
               <PengajuanLink />
-              <Link className="submit-link" to="/ajukan">
+              {canSubmitEvents() && (<Link className="submit-link" to="/ajukan">
                 Ajukan Event{" "}
                 <i>
                   <img src={`${A}/asset7.svg`} alt="" />
                 </i>
-              </Link>
+              </Link>)}
               <AccountLink />
             </div>
           </nav>
@@ -259,13 +260,6 @@ export default function Home() {
           </div>
           {featuredItem && (
             <div className="featured-carousel">
-              <button
-                type="button"
-                className="featured-arrow"
-                aria-label="Event sebelumnya"
-                onClick={() => setFeaturedIndex((index) => (index - 1 + featuredEvents.length) % featuredEvents.length)}
-                disabled={featuredEvents.length < 2}
-              ><img src={`${A}/asset25.svg`} alt="" /></button>
               <a
                 key={featuredItem.id} className="featured-card"
                 href={`/event/${featuredItem.id}`}
@@ -292,13 +286,6 @@ export default function Home() {
                   <span><img src={`${A}/asset25.svg`} alt="" /></span>
                 </div>
               </a>
-              <button
-                type="button"
-                className="featured-arrow"
-                aria-label="Event berikutnya"
-                onClick={() => setFeaturedIndex((index) => (index + 1) % featuredEvents.length)}
-                disabled={featuredEvents.length < 2}
-              ><img src={`${A}/asset25.svg`} alt="" /></button>
             </div>
           )}
         </div>
@@ -380,20 +367,19 @@ export default function Home() {
             <span>Yang membedakan</span>
             <h2>Bukan sekadar daftar event.</h2>
             <p>
-              Campus Event membantu mahasiswa memilih dan mengatur event, dan membantu penyelenggara
-              tayang dengan cara yang jelas. Coba fitur yang tersedia lewat tautan di sebelah kanan.
+              Wikiwave membantu mahasiswa menemukan dan mengatur event, serta membantu penyelenggara mempublikasikan acara.
             </p>
           </div>
           <div className="feature-list">
             {features.map(([title, description], index) => (
-              <div className={`feature`} key={title}>
+              <div className="feature" key={title}>
                 <div className="feature-demo">
                   <span className="feature-copy">
                     <strong>{title}</strong>
                     <small>{description}</small>
                   </span>
-                  {index === 0 || index === 2 || index === 3 ? (
-                    <Link className="feature-demo-link" to={index === 0 ? "/jadwalku" : index === 2 ? "/ajukan" : "/admin"}>Coba demo <img src={`${A}/asset25.svg`} alt="" /></Link>
+                  {index === 0 ? (
+                    <Link className="feature-demo-link" to="/jadwalku">Coba demo <img src={`${A}/asset25.svg`} alt="" /></Link>
                   ) : null}
                 </div>
               </div>
@@ -402,7 +388,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="submit" className="cta-section">
+      {canSubmitEvents() && <section id="submit" className="cta-section">
         <div className="container cta">
           <div className="cta-top">
             <div>
@@ -412,7 +398,7 @@ export default function Home() {
                 atau Featured saat mengajukan.
               </p>
             </div>
-            <button onClick={() => navigate("/ajukan")}>Ajukan Event</button>
+            {canSubmitEvents() && <button onClick={() => navigate("/ajukan")}>Ajukan Event</button>}
           </div>
           <div className="steps">
             {steps.map(([title, text], i) => (
@@ -423,7 +409,7 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       <footer>
         <div className="container footer-inner">

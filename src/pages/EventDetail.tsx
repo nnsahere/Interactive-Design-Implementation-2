@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AccountLink, { PengajuanLink } from "./AccountLink";
+import { canSubmitEvents } from "../lib/auth";
 import { findEvent, parseEventDate, useAllEvents, type EventItem } from "../data/events";
 import { useFavorites } from "../lib/favorites";
 import "../styles/event-detail.css";
@@ -66,7 +67,7 @@ export default function EventDetail() {
             </Link>
             {/* Pengajuan: di samping Favorit, khusus Penyelenggara */}
             <PengajuanLink />
-            <button
+            {canSubmitEvents() && (<button
               className="submit-event"
               type="button"
               onClick={() => navigate("/ajukan")}
@@ -75,7 +76,7 @@ export default function EventDetail() {
               <span className="external-icon">
                 <img src={asset("asset7.svg")} alt="" />
               </span>
-            </button>
+            </button>)}
               <AccountLink />
           </div>
         </nav>

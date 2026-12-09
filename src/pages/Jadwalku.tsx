@@ -4,6 +4,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AccountLink, { PengajuanLink } from "./AccountLink";
+import { canSubmitEvents } from "../lib/auth";
 import { useAllEvents } from "../data/events";
 import { useFavorites } from "../lib/favorites";
 import "../styles/jadwalku.css";
@@ -83,7 +84,7 @@ function Header({ count }: { count: number }) {
           ))}
           {/* Pengajuan: di samping Favorit, khusus Penyelenggara */}
           <PengajuanLink className="nav-link" />
-          <button
+          {canSubmitEvents() && (<button
             className="submit-event"
             onClick={() => {
               setMenuOpen(false);
@@ -94,7 +95,7 @@ function Header({ count }: { count: number }) {
             <span>
               <img src={`${ASSET}/asset7.svg`} alt="" width="14.0382" height="14.0382" />
             </span>
-          </button>
+          </button>)}
               <AccountLink />
         </nav>
       </div>

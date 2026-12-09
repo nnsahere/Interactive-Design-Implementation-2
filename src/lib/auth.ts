@@ -87,3 +87,8 @@ export function homeForRole(role: Role) {
   if (role === "Penyelenggara") return "/ajukan";
   return "/";
 }
+
+export function canSubmitEvents(): boolean {
+  const role = getRole();
+  return Boolean(getToken()) && (role === "Admin" || role === "Penyelenggara");
+}
