@@ -20,15 +20,14 @@ const toPublic = (row) => ({
   place: row.place,
   description: row.description,
   posterDataUrl: row.poster_data ?? null,
-    requirements: row.requirements ?? "",
-    registrationUrl: row.registration_url ?? "",
-    organizerEmail: row.organizer_email ?? "",
-    audience: row.audience ?? "",
-    eventMode: row.event_mode ?? "",
-
   organizerName: row.organizer_name,
   organizerPhone: row.organizer_phone, // nomor contact person (memang untuk dihubungi publik)
   plan: row.plan,
+  requirements: row.requirements ?? "",
+  registrationUrl: row.registration_url ?? "",
+  organizerEmail: row.organizer_email ?? "",
+  audience: row.audience ?? "",
+  eventMode: row.event_mode ?? "",
 });
 
 // GET /api/events -> semua event yang sudah disetujui (Featured di atas)
@@ -38,6 +37,7 @@ eventsRouter.get(
     const [rows] = await pool.query(
       "SELECT * FROM submissions WHERE status = 'Disetujui' ORDER BY plan = 'Featured' DESC, id DESC",
     );
+    res.set("Cache-Control", "no-store");
     return ok(res, rows.map(toPublic));
   }),
 );
@@ -53,6 +53,7 @@ eventsRouter.get(
       [id],
     );
     if (!rows[0]) return fail(res, 404, "Event tidak ditemukan.");
+    res.set("Cache-Control", "no-store");
     return ok(res, toPublic(rows[0]));
   }),
 );
