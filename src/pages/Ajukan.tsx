@@ -507,7 +507,7 @@ export default function Ajukan() {
               Beranda
             </Link>
             <Link
-              to="/"
+              to="/#events"
               onClick={() => setMenuOpen(false)}
               className="flex h-11 items-center px-3.5 font-semibold text-[15px] text-[#c5cde8] transition hover:text-white"
             >
@@ -1426,21 +1426,37 @@ export default function Ajukan() {
                           {item.status === 'Disetujui' ? 'Detail' : 'Lihat Status'}
                         </button>
                       )}
-                      {/* Edit & hapus event milik sendiri */}
-                      <button
-                        type="button"
-                        onClick={() => setEditing(item.raw)}
-                        className="h-11 rounded-xl border border-[#d5daea] px-5 font-bold text-sm text-[#0e1b3d] hover:border-[#2447d6]"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeOwn(item.raw)}
-                        className="h-11 rounded-xl border border-[#f2c2bd] bg-[#fdeeec] px-5 font-bold text-sm text-[#9b1c12]"
-                      >
-                        Hapus
-                      </button>
+                      {/* Edit & hapus event milik sendiri: digabung dalam satu menu */}
+                      <details className="relative">
+                        <summary
+                          aria-label="Aksi lainnya"
+                          className="flex h-11 cursor-pointer list-none items-center rounded-xl border border-[#d5daea] px-4 font-bold text-sm text-[#0e1b3d] hover:border-[#2447d6] [&::-webkit-details-marker]:hidden"
+                        >
+                          Kelola ▾
+                        </summary>
+                        <div className="absolute right-0 z-20 mt-2 w-40 overflow-hidden rounded-xl border border-[#e3e6ef] bg-white shadow-lg">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.currentTarget.closest('details')?.removeAttribute('open')
+                              setEditing(item.raw)
+                            }}
+                            className="block w-full px-4 py-3 text-left font-semibold text-sm text-[#0e1b3d] hover:bg-[#f5f6fa]"
+                          >
+                            Edit event
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.currentTarget.closest('details')?.removeAttribute('open')
+                              removeOwn(item.raw)
+                            }}
+                            className="block w-full px-4 py-3 text-left font-semibold text-sm text-[#9b1c12] hover:bg-[#fdeeec]"
+                          >
+                            Hapus event
+                          </button>
+                        </div>
+                      </details>
                     </div>
                   </div>
 
@@ -1562,7 +1578,7 @@ export default function Ajukan() {
       <div
         role="status"
         aria-live="polite"
-        className={`fixed right-5 bottom-5 z-50 max-w-[calc(100%-40px)] rounded-xl bg-[#0e1b3d] px-5 py-4 font-semibold text-[14px] text-white shadow-2xl transition-all ${
+        className={`fixed right-5 bottom-5 z-[80] max-w-[calc(100%-40px)] rounded-xl bg-[#0e1b3d] px-5 py-4 font-semibold text-[14px] text-white shadow-2xl transition-all ${
           toast ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
         }`}
       >
@@ -1571,7 +1587,7 @@ export default function Ajukan() {
 
       {/* ===== Modal edit event (Pengajuan Saya) ===== */}
       {editing && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onMouseDown={() => setEditing(null)}>
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" onMouseDown={() => setEditing(null)}>
           <div
             role="dialog"
             aria-modal="true"

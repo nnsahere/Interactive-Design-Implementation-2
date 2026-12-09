@@ -111,11 +111,6 @@ function Admin() {
   const total = Math.max(events.length, 1);
   const allChecked = checks.every(Boolean);
 
-  function logout() {
-    clearRole();
-    navigate("/login");
-  }
-
   function selectEvent(id: number) {
     setSelectedId(id);
     setChecks([true, true, true, true, false]);
@@ -230,10 +225,10 @@ function Admin() {
           <div
             className={`${font.semibold} hidden items-center gap-1 text-[15px] lg:flex`}
           >
-            {["Beranda", "Kategori"].map((item) => (
+            {[["Beranda", "/"], ["Kategori", "/#events"]].map(([item, href]) => (
               <Link
                 key={item}
-                to="/"
+                to={href}
                 className="rounded-lg px-[14px] py-3 text-[#c5cde8] transition-colors hover:bg-white/10 hover:text-white"
               >
                 {item}
@@ -250,17 +245,10 @@ function Admin() {
                 {favorites.ids.length}
               </span>
             </Link>
-            <Link to="/admin" className="px-[14px] py-3 text-white">
-              Admin
+            <Link to="/admin" aria-current="page" className="px-[14px] py-3 text-white">
+              Panel Admin
             </Link>
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded-lg px-[14px] py-3 text-[#c5cde8] transition-colors hover:bg-white/10 hover:text-white"
-            >
-              Keluar
-            </button>
-            <Link
+                        <Link
               to="/ajukan"
               className={`${font.bold} ml-1 flex h-11 items-center gap-[9px] rounded-xl bg-gradient-to-r from-[#8e5bf6] to-[#be55f7] px-4 text-white transition-transform hover:-translate-y-0.5`}
             >
@@ -281,16 +269,9 @@ function Admin() {
             <span
               className={`${font.bold} rounded-lg bg-white/10 px-3 py-2 text-sm text-white`}
             >
-              Admin
+              Panel Admin
             </span>
-            <button
-              type="button"
-              onClick={logout}
-              className={`${font.bold} rounded-lg border border-white/20 px-3 py-2 text-sm text-white`}
-            >
-              Keluar
-            </button>
-          </div>
+                      </div>
         </nav>
       </header>
 
