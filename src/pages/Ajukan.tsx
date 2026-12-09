@@ -114,7 +114,7 @@ function Field({
   placeholder?: string
 }) {
   const textColor = muted ? 'text-[#55607f]' : 'text-[#0e1b3d]'
-  const className = `w-full rounded-xl border border-[#d5daea] bg-white px-4 text-[15px] font-medium ${textColor} outline-none transition focus:border-[#2447d6] focus:ring-3 focus:ring-[#2447d6]/10`
+  const className = `w-full rounded-xl border border-[#d5daea] bg-white px-4 text-[15px] font-medium ${textColor} placeholder:text-[#9299ad] placeholder:font-normal outline-none transition focus:border-[#2447d6] focus:ring-3 focus:ring-[#2447d6]/10`
 
   return (
     <label className="flex min-w-0 flex-1 flex-col gap-2">
@@ -690,27 +690,26 @@ export default function Ajukan() {
             >
               <section className="flex flex-col gap-5 rounded-3xl border border-[#e3e6ef] bg-white p-5 sm:p-7">
                 <h2 className="font-extrabold text-xl tracking-[-0.4px]">Langkah 1 · Detail event</h2>
-                <Field label="Judul event" name="title" value={form.title} onChange={updateForm} />
+                <Field label="Judul event" name="title" value={form.title} onChange={updateForm} placeholder="Contoh: Seminar Teknologi Digital" />
                 <div className="flex flex-col gap-4 sm:flex-row">
-                  <Field label="Kategori" name="category" value={form.category} onChange={updateForm} />
-                  <Field label="Biaya peserta" name="fee" value={form.fee} onChange={updateForm} />
+                  <Field label="Kategori" name="category" value={form.category} onChange={updateForm} placeholder="Contoh: Seminar, Workshop, Lomba" />
+                  <Field label="Biaya peserta" name="fee" value={form.fee} onChange={updateForm} placeholder="Contoh: Gratis atau Rp 25.000" />
                 </div>
                 <div className="flex flex-col gap-4 sm:flex-row">
-                  <Field label="Tanggal" name="date" value={form.date} onChange={updateForm} />
-                  <Field label="Jam mulai – selesai" name="time" value={form.time} onChange={updateForm} />
+                  <Field label="Tanggal" name="date" value={form.date} onChange={updateForm} placeholder="Contoh: Sab, 19 Des 2026" />
+                  <Field label="Jam mulai – selesai" name="time" value={form.time} onChange={updateForm} placeholder="Contoh: 13.00 – 16.00" />
                 </div>
-                <Field label="Tempat" name="place" value={form.place} onChange={updateForm} muted />
+                <Field label="Tempat" name="place" value={form.place} onChange={updateForm} muted placeholder="Contoh: Auditorium PNJ, Depok" />
                 <Field
                   label="Deskripsi singkat"
                   name="description"
                   value={form.description}
                   onChange={updateForm}
-                  multiline
-                />
-                <Field label="Syarat pendaftaran" name="requirements" value={form.requirements} onChange={updateForm} multiline />
-                <Field label="Tautan pendaftaran event" name="registrationUrl" value={form.registrationUrl} onChange={updateForm} />
-                <Field label="Cakupan peserta" name="audience" value={form.audience} onChange={updateForm} />
-                <Field label="Metode pelaksanaan" name="eventMode" value={form.eventMode} onChange={updateForm} />
+                  multiline placeholder="Contoh: Seminar tentang perkembangan teknologi digital." />
+                <Field label="Syarat pendaftaran" name="requirements" value={form.requirements} onChange={updateForm} multiline placeholder="Contoh: Mahasiswa aktif, membawa kartu mahasiswa." />
+                <Field label="Tautan pendaftaran event" name="registrationUrl" value={form.registrationUrl} onChange={updateForm} placeholder="Contoh: https://example.com/daftar" />
+                <Field label="Cakupan peserta" name="audience" value={form.audience} onChange={updateForm} placeholder="Contoh: Terbuka untuk umum" />
+                <Field label="Metode pelaksanaan" name="eventMode" value={form.eventMode} onChange={updateForm} placeholder="Contoh: Luring, Daring, atau Hybrid" />
                 <div className="rounded-2xl border border-dashed border-[#b8bfd6] p-4">
                   <label className="flex cursor-pointer flex-col gap-2 text-sm font-bold text-[#2b3558]">
                     Poster / gambar event
@@ -737,21 +736,18 @@ export default function Ajukan() {
                 </div>
                 <div className="border-t border-[#eef0f6] pt-4">
                   <p className="mb-3 font-extrabold text-sm text-[#0e1b3d]">Kontak Penyelenggara</p>
-                  <Field label="Email publik penyelenggara" name="customerEmail" value={form.customerEmail} onChange={updateForm} />
-                  <div className="flex flex-col gap-4 sm:flex-row">
+                  <Field label="Email publik penyelenggara" name="customerEmail" value={form.customerEmail} onChange={updateForm} placeholder="Contoh: panitia@example.com" />
+                  <div className="mt-5 flex flex-col gap-4 sm:flex-row">
                     <Field
                       label="Nama Penyelenggara"
                       name="customerName"
                       value={form.customerName}
-                      onChange={updateForm}
-                    />
+                      onChange={updateForm} placeholder="Contoh: Panitia Seminar PNJ" />
                     <Field
                       label="No. HP (Wajib untuk E-Wallet)"
                       name="customerPhone"
                       value={form.customerPhone}
-                      onChange={updateForm}
-                      placeholder="081234567890"
-                    />
+                      onChange={updateForm} placeholder="Contoh: 08xxxxxxxxxx" />
                   </div>
                 </div>
               </section>
