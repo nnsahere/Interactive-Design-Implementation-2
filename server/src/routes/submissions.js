@@ -167,6 +167,8 @@ submissionsRouter.patch(
 
     if (body.registrationUrl && !/^https?:\/\/[^\s]+$/i.test(body.registrationUrl)) return fail(res, 422, "Tautan harus menggunakan http atau https.");
     const data = {
+      organizerName: str(body.organizerName, 120) || row.organizer_name,
+      organizerPhone: typeof body.organizerPhone === "string" ? str(body.organizerPhone, 30) || null : row.organizer_phone,
       requirements: typeof body.requirements === "string" ? str(body.requirements, 2000) || null : row.requirements,
       registrationUrl: typeof body.registrationUrl === "string" ? str(body.registrationUrl, 2000) || null : row.registration_url,
       organizerEmail: typeof body.organizerEmail === "string" ? str(body.organizerEmail, 2000) || null : row.organizer_email,
@@ -184,10 +186,10 @@ submissionsRouter.patch(
     };
     await pool.execute(
       `UPDATE submissions
-       SET title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?, poster_data = ?, requirements = ?, registration_url = ?, organizer_email = ?, audience = ?, event_mode = ?,
+       SET organizer_name = ?, organizer_phone = ?, title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?, poster_data = ?, requirements = ?, registration_url = ?, organizer_email = ?, audience = ?, event_mode = ?,
            status = ?, reject_reason = ?, reviewed_at = ?, reviewed_by = ?
        WHERE id = ?`,
-      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description, data.posterDataUrl, data.requirements, data.registrationUrl, data.organizerEmail, data.audience, data.eventMode,
+      [data.organizerName, data.organizerPhone, data.title, data.category, data.fee, data.date, data.time, data.place, data.description, data.posterDataUrl, data.requirements, data.registrationUrl, data.organizerEmail, data.audience, data.eventMode,
         // Admin: status tetap. Penyelenggara: kembali "Menunggu" untuk diperiksa ulang.
         ...(req.user.role === "Admin"
           ? [row.status, row.reject_reason, row.reviewed_at, row.reviewed_by]

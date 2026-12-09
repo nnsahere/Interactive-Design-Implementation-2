@@ -12,7 +12,7 @@ export const adminRouter = Router();
 adminRouter.use(requireAuth, requireRole("Admin"));
 
 const SELECT_WITH_EMAIL = `
-  SELECT s.*, u.email AS organizer_email
+  SELECT s.*, u.email AS account_email
   FROM submissions s
   JOIN users u ON u.id = s.user_id
 `;
@@ -42,10 +42,10 @@ async function review(res, id, status, reason, reviewerId, message) {
   const [result] = await pool.execute(
     `UPDATE submissions
      SET status = ?, reject_reason = ?, reviewed_at = NOW(), reviewed_by = ?
-     WHERE id = ?`,
+     WHERE id = ? AND status = 'Menunggu'`,
     [status, reason, reviewerId, id],
   );
-  if (result.affectedRows === 0) return fail(res, 404, "Pengajuan tidak ditemukan.");
+  if (result.affectedRows === 0) return fail(res, 409, "Pengajuan tidak ditemukan atau sudah diproses.");
 
   const [rows] = await pool.execute(`${SELECT_WITH_EMAIL} WHERE s.id = ?`, [id]);
   return ok(res, toSubmissionDto(rows[0]), message);
@@ -58,6 +58,7 @@ adminRouter.patch(
   wrap(async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
+    if (!Array.isArray(req.body?.checks) || req.body.checks.length !== 5 || !req.body.checks.every(v => v === true)) return fail(res, 422, "Lengkapi checklist verifikasi.");
     const [result] = await pool.execute(
       `UPDATE submissions SET status = 'Menunggu Pembayaran', reject_reason = NULL,
        reviewed_at = NOW(), reviewed_by = ? WHERE id = ? AND status = 'Menunggu'`,

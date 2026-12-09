@@ -71,7 +71,7 @@ function Admin() {
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // Form tambah/edit event oleh admin: form = data isian, editId = null berarti "tambah baru"
-  const emptyForm = { title: "", category: "", date: "", time: "", place: "", fee: "", description: "", organizerName: "", organizerPhone: "", posterDataUrl: null as string | null };
+  const emptyForm = { title: "", category: "", date: "", time: "", place: "", fee: "", description: "", organizerName: "", organizerPhone: "", posterDataUrl: null as string | null, requirements: "", registrationUrl: "", organizerEmail: "", audience: "", eventMode: "" };
   const [form, setForm] = useState<typeof emptyForm | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
 
@@ -112,6 +112,7 @@ function Admin() {
     [events],
   );
   const total = Math.max(events.length, 1);
+  const verified = selected?.status === "Disetujui" || selected?.status === "Menunggu Pembayaran";
   const allChecked = checks.every(Boolean);
 
   function selectEvent(id: number) {
@@ -122,7 +123,7 @@ function Admin() {
   }
 
   async function updateStatus(status: "Disetujui" | "Ditolak") {
-    if (!selected || saving) return;
+    if (!selected || saving || selected.status !== "Menunggu") return;
     if (status === "Disetujui" && !allChecked) return;
     if (status === "Ditolak" && !reason) {
       setNotice("Pilih alasan penolakan terlebih dahulu.");
@@ -133,7 +134,7 @@ function Admin() {
     try {
       const updated =
         status === "Disetujui"
-          ? await adminApprove(selected.id)
+          ? await adminApprove(selected.id, checks)
           : await adminReject(selected.id, reason ?? "");
       setEvents((current) =>
         current.map((event) => (event.id === updated.id ? { ...event, ...updated } : event)),
@@ -197,6 +198,7 @@ function Admin() {
         ["Biaya peserta", selected.fee],
         ["Kontak", selected.organizerEmail ?? "-"],
         ["Referensi", selected.reference ?? "-"],
+        ["Deskripsi", selected.description ?? "-"], ["Syarat", selected.requirements || "-"], ["Tautan", selected.registrationUrl || "-"], ["Cakupan", selected.audience || "-"], ["Metode", selected.eventMode || "-"], ["WhatsApp", selected.organizerPhone || "-"],
       ]
     : [];
 
@@ -470,7 +472,7 @@ function Admin() {
                       className="flex items-start justify-between gap-4 py-1 text-[13px]"
                     >
                       <dt className={`${font.medium} shrink-0 text-[#55607f]`}>{term}</dt>
-                      <dd className={`${font.bold} text-right`}>{detail}</dd>
+                      <dd className={`${font.bold} text-right break-all whitespace-pre-wrap`}>{detail}</dd>
                     </div>
                   ))}
                 </dl>
@@ -518,7 +520,7 @@ function Admin() {
                     >
                       <input
                         type="checkbox"
-                        checked={checks[index]}
+                        checked={verified || (selected.status === "Menunggu" && checks[index])}
                         disabled={selected.status !== "Menunggu"}
                         onChange={() =>
                           setChecks((current) =>
@@ -530,7 +532,7 @@ function Admin() {
                         className="peer sr-only"
                       />
                       <span className="flex size-[22px] shrink-0 items-center justify-center rounded-md border-[1.5px] border-[#b8bfd6] bg-white transition-colors peer-checked:border-[#0e1b3d] peer-checked:bg-[#0e1b3d] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2447d6]">
-                        {checks[index] && (
+                        {(verified || (selected.status === "Menunggu" && checks[index])) && (
                           <img
                             src={`${assetPath}/asset29.svg`}
                             alt=""
@@ -547,7 +549,7 @@ function Admin() {
                 <p
                   className={`${font.medium} mt-1 text-[13px] text-[#55607f]`}
                 >
-                  Setujui aktif setelah kelima poin dicentang.
+                  {verified ? "Event sudah diverifikasi." : selected.status === "Menunggu" ? "Setujui aktif setelah kelima poin dicentang." : "Pengajuan sudah diproses."}
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-[10px]">
                   <button
@@ -560,7 +562,7 @@ function Admin() {
                   </button>
                   <button
                     type="button"
-                    disabled={saving}
+                    disabled={saving || selected.status !== "Menunggu"}
                     onClick={() => updateStatus("Ditolak")}
                     className={`${font.extrabold} h-12 rounded-xl border border-[#f2c2bd] bg-[#fdeeec] text-[14px] text-[#9b1c12] transition-colors hover:bg-[#f9deda] disabled:cursor-not-allowed disabled:opacity-60`}
                   >
@@ -571,7 +573,7 @@ function Admin() {
                   type="button"
                   onClick={() => {
                     setEditId(selected.id);
-                    setForm({ title: selected.title, category: selected.category, date: selected.date, time: selected.time, place: selected.place, fee: selected.fee, description: selected.description ?? "", organizerName: selected.organizerName, organizerPhone: selected.organizerPhone ?? "", posterDataUrl: selected.posterDataUrl ?? null });
+                    setForm({ title: selected.title, category: selected.category, date: selected.date, time: selected.time, place: selected.place, fee: selected.fee, description: selected.description ?? "", organizerName: selected.organizerName, organizerPhone: selected.organizerPhone ?? "", posterDataUrl: selected.posterDataUrl ?? null, requirements: selected.requirements ?? "", registrationUrl: selected.registrationUrl ?? "", organizerEmail: selected.organizerEmail ?? "", audience: selected.audience ?? "", eventMode: selected.eventMode ?? "" });
                   }}
                   className={`${font.bold} mt-[10px] h-11 w-full rounded-xl border border-[#d5daea] bg-white text-[14px] hover:border-[#2447d6]`}
                 >
@@ -635,7 +637,7 @@ function Admin() {
               [
                 ["title", "Judul"], ["category", "Kategori (Seminar, Workshop, Lomba, Bazar, Kuliah Umum)"],
                 ["date", "Tanggal (contoh: Sab, 19 Des 2026)"], ["time", "Jam (contoh: 13.00 – 16.00)"],
-                ["place", "Tempat"], ["fee", "Biaya"], ["organizerName", "Penyelenggara"], ["organizerPhone", "Nomor WhatsApp contact person"],
+                ["requirements", "Syarat pendaftaran"], ["registrationUrl", "Tautan pendaftaran"], ["organizerEmail", "Email publik"], ["audience", "Cakupan peserta"], ["eventMode", "Metode pelaksanaan"], ["place", "Tempat"], ["fee", "Biaya"], ["organizerName", "Penyelenggara"], ["organizerPhone", "Nomor WhatsApp contact person"],
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="mt-3 block text-sm font-semibold">

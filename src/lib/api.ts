@@ -119,8 +119,8 @@ export function adminListSubmissions() {
   return request<SubmissionDto[]>("/admin/submissions");
 }
 
-export function adminApprove(id: number) {
-  return request<SubmissionDto>(`/admin/submissions/${id}/approve`, { method: "PATCH" });
+export function adminApprove(id: number, checks: boolean[]) {
+  return request<SubmissionDto>(`/admin/submissions/${id}/approve`, { method: "PATCH", body: JSON.stringify({ checks }) });
 }
 
 export function adminReject(id: number, reason: string) {
