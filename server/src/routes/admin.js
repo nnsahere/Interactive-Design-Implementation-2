@@ -1,5 +1,5 @@
 // =============================================================
-// admin.js — Rute khusus Admin: daftar pengajuan, setujui, tolak.
+// admin.js — Rute khusus Admin: daftar pengajuan, setujui (lalu menunggu pembayaran), tolak, hapus.
 // =============================================================
 import { Router } from "express";
 import { pool } from "../db.js";
@@ -32,13 +32,13 @@ adminRouter.get(
   wrap(async (req, res) => {
     const [rows] = await pool.query(
       `${SELECT_WITH_EMAIL}
-       ORDER BY FIELD(s.status, 'Menunggu', 'Disetujui', 'Ditolak'), s.id DESC`,
+       ORDER BY FIELD(s.status, 'Menunggu', 'Menunggu Pembayaran', 'Disetujui', 'Ditolak'), s.id DESC`,
     );
     return ok(res, rows.map(toSubmissionDto));
   }),
 );
 
-async function review(res, id, status, reason, reviewerId) {
+async function review(res, id, status, reason, reviewerId, message) {
   const [result] = await pool.execute(
     `UPDATE submissions
      SET status = ?, reject_reason = ?, reviewed_at = NOW(), reviewed_by = ?
@@ -48,20 +48,20 @@ async function review(res, id, status, reason, reviewerId) {
   if (result.affectedRows === 0) return fail(res, 404, "Pengajuan tidak ditemukan.");
 
   const [rows] = await pool.execute(`${SELECT_WITH_EMAIL} WHERE s.id = ?`, [id]);
-  return ok(
-    res,
-    toSubmissionDto(rows[0]),
-    status === "Disetujui" ? "Pengajuan disetujui." : "Pengajuan ditolak.",
-  );
+  return ok(res, toSubmissionDto(rows[0]), message);
 }
 
 // PATCH /api/admin/submissions/:id/approve
+// Setuju -> "Menunggu Pembayaran". Event baru tayang setelah penyelenggara membayar.
 adminRouter.patch(
   "/submissions/:id/approve",
   wrap(async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
-    return review(res, id, "Disetujui", null, req.user.id);
+    const [cur] = await pool.execute("SELECT status FROM submissions WHERE id = ?", [id]);
+    if (!cur[0]) return fail(res, 404, "Pengajuan tidak ditemukan.");
+    if (cur[0].status === "Disetujui") return fail(res, 409, "Pengajuan ini sudah dibayar dan tayang.");
+    return review(res, id, "Menunggu Pembayaran", null, req.user.id, "Pengajuan disetujui, menunggu pembayaran.");
   }),
 );
 
@@ -85,6 +85,6 @@ adminRouter.patch(
     if (id === null) return;
     const reason = str(req.body?.reason, 255);
     if (!reason) return fail(res, 422, "Alasan penolakan wajib diisi.");
-    return review(res, id, "Ditolak", reason, req.user.id);
+    return review(res, id, "Ditolak", reason, req.user.id, "Pengajuan ditolak.");
   }),
 );

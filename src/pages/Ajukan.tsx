@@ -16,7 +16,7 @@ import {
   type Payment,
   type PaymentMethodCode,
 } from '../lib/paymentApi'
-import { createSubmission, deleteSubmission, mySubmissions, updateSubmission, type SubmissionDto } from '../lib/api'
+import { createSubmission, deleteSubmission, mySubmissions, paySubmission, updateSubmission, type SubmissionDto } from '../lib/api'
 
 
 const assets = '/assets'
@@ -67,9 +67,9 @@ const initialForm: FormData = {
 }
 
 const nextSteps = [
-  ['Pembayaran paket', 'Selesaikan pembayaran agar pengajuan diproses.'],
   ['Verifikasi admin', 'Estimasi 1×24 jam kerja.'],
-  ['Tayang di Beranda', 'Penyelenggara mendapat notifikasi status pengajuan.'],
+  ['Pembayaran paket', 'Bayar lewat Pengajuan Saya setelah disetujui admin.'],
+  ['Tayang di Beranda', 'Event tayang setelah pembayaran lunas.'],
 ]
 
 const paymentMethods: PaymentMethodOption[] = [
@@ -257,11 +257,11 @@ export default function Ajukan() {
   const [simulatingPay, setSimulatingPay] = useState(false)
 
   // State Riwayat Pengajuan Saya (Frame 4e)
-  const [submissionFilter, setSubmissionFilter] = useState<'Semua' | 'Menunggu' | 'Disetujui' | 'Ditolak'>('Semua')
+  const [submissionFilter, setSubmissionFilter] = useState<'Semua' | SubmissionDto['status']>('Semua')
   const [submissionsList, setSubmissionsList] = useState<
     Array<{
       id: string
-      status: 'Menunggu' | 'Disetujui' | 'Ditolak'
+      status: SubmissionDto['status']
       poster: string
       posterColor: string
       title: string
@@ -272,6 +272,10 @@ export default function Ajukan() {
   >([])
   // Pengajuan yang sedang diedit (null = tidak ada)
   const [editing, setEditing] = useState<SubmissionDto | null>(null)
+  // Pengajuan yang sudah disetujui admin dan sedang dibayar (null = pengajuan baru)
+  const [payTarget, setPayTarget] = useState<SubmissionDto | null>(null)
+  const [lastRef, setLastRef] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   // Simpan hasil edit -> status kembali "Menunggu"
   const saveEdit = async () => {
@@ -322,8 +326,10 @@ export default function Ajukan() {
     return () => window.clearInterval(timer)
   }, [stepMode])
 
-  // Pembayaran lunas -> simpan ke database, baru pindah ke langkah 'done'
-  const finalizePaidSubmission = async (latestPayment: Payment) => {
+  // Kirim pengajuan baru TANPA bayar: menunggu verifikasi admin dulu (sesuai flowchart)
+  const submitForVerification = async () => {
+    if (submitting) return
+    setSubmitting(true)
     try {
       const saved = await createSubmission({
         title: form.title,
@@ -336,13 +342,51 @@ export default function Ajukan() {
         organizerName: form.customerName,
         organizerPhone: form.customerPhone,
         plan: plan === 'featured' ? 'Featured' : 'Standar',
-        paymentReference: latestPayment.reference,
       })
-      setSubmissionsList((prev) => [toItem(saved), ...prev.filter((item) => item.id !== saved.reference)])
+      setSubmissionsList((prev) => [toItem(saved), ...prev.filter((item) => item.raw.id !== saved.id)])
+      setLastRef(saved.reference ?? '')
       setStepMode('done')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (error) {
-      notify(error instanceof Error ? error.message : 'Pengajuan gagal disimpan.')
+      notify(error instanceof Error ? error.message : 'Pengajuan gagal dikirim.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  // Mulai membayar pengajuan yang SUDAH disetujui admin (dari daftar Pengajuan Saya)
+  const startPayment = (item: SubmissionDto) => {
+    setPayTarget(item)
+    setPlan(item.plan === 'Featured' ? 'featured' : 'standard')
+    setForm((prev) => ({
+      ...prev,
+      title: item.title,
+      category: item.category,
+      fee: item.fee,
+      date: item.date,
+      time: item.time,
+      place: item.place,
+      description: item.description ?? '',
+      customerName: item.organizerName,
+      customerPhone: item.organizerPhone ?? prev.customerPhone,
+    }))
+    setPaymentData(null)
+    setStepMode('review')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // Pembayaran lunas -> tandai pengajuan terbayar di database (event tayang)
+  const finalizePaidSubmission = async (latestPayment: Payment) => {
+    if (!payTarget) return
+    try {
+      const saved = await paySubmission(payTarget.id, latestPayment.reference)
+      setSubmissionsList((prev) => prev.map((item) => (item.raw.id === saved.id ? toItem(saved) : item)))
+      setPayTarget(null)
+      setStepMode('my_submissions')
+      notify('Pembayaran terkonfirmasi! Event terverifikasi dan tayang di Beranda.')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Pembayaran gagal dicatat.')
     }
   }
 
@@ -355,7 +399,6 @@ export default function Ajukan() {
         const latest = await getPayment(paymentData.reference)
         setPaymentData(latest)
         if (latest.status === 'paid') {
-          notify('Pembayaran terkonfirmasi! Pengajuan diteruskan ke admin.')
           finalizePaidSubmission(latest)
         }
       } catch {
@@ -414,7 +457,6 @@ export default function Ajukan() {
     try {
       const updated = await simulatePayment(paymentData.reference, 'paid')
       setPaymentData(updated)
-      notify('Pembayaran Lunas (Paid)! Pengajuan diteruskan ke admin.')
       finalizePaidSubmission(updated)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Simulasi pembayaran gagal.'
@@ -782,7 +824,7 @@ export default function Ajukan() {
                   <StatusItem title="Diverifikasi admin" description="Pengecekan kelengkapan dan duplikasi" complete number={2} />
                   <StatusItem
                     title="Disetujui"
-                    description={paid ? 'Menunggu persetujuan admin' : 'Event tayang di beranda'}
+                    description={paid ? 'Event segera tayang' : 'Event tayang di beranda'}
                     complete={false}
                     number={3}
                     last
@@ -878,7 +920,8 @@ export default function Ajukan() {
                   type="button"
                   className="h-[52px] rounded-[14px] border border-[#0e1b3d] px-7 font-bold text-[15px] transition-colors hover:bg-[#0e1b3d] hover:text-white"
                   onClick={() => {
-                    setStepMode('form')
+                    setStepMode(payTarget ? 'my_submissions' : 'form')
+                    if (payTarget) setPayTarget(null)
                     window.scrollTo({ top: 0, behavior: 'smooth' })
                   }}
                 >
@@ -886,11 +929,17 @@ export default function Ajukan() {
                 </button>
                 <button
                   type="button"
-                  disabled={!agreed || paymentLoading}
+                  disabled={!agreed || paymentLoading || submitting}
                   className="h-[52px] rounded-[14px] bg-gradient-to-r from-[#8e5bf6] to-[#be55f7] px-7 font-extrabold text-[15px] text-white transition-[transform,opacity] hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
-                  onClick={() => createPaymentInvoice(selectedPayment)}
+                  onClick={() => (payTarget ? createPaymentInvoice(selectedPayment) : submitForVerification())}
                 >
-                  {paymentLoading ? 'Menyiapkan Tagihan...' : 'Lanjut ke Pembayaran'}
+                  {payTarget
+                    ? paymentLoading
+                      ? 'Menyiapkan Tagihan...'
+                      : 'Lanjut ke Pembayaran'
+                    : submitting
+                      ? 'Mengirim...'
+                      : 'Kirim Pengajuan'}
                 </button>
               </div>
             </div>
@@ -1167,8 +1216,8 @@ export default function Ajukan() {
                 <img src={`${assets}/asset40.svg`} className="mt-0.5 size-5 shrink-0" alt="" />
                 <p className="font-semibold">
                   {paid
-                    ? 'Pembayaran terkonfirmasi. Pengajuan telah diteruskan ke admin.'
-                    : 'Pengajuan baru diteruskan ke admin setelah pembayaran terkonfirmasi.'}
+                    ? 'Pembayaran terkonfirmasi. Event kamu tayang di Beranda.'
+                    : 'Event tayang di Beranda setelah pembayaran terkonfirmasi.'}
                 </p>
               </div>
             </aside>
@@ -1190,8 +1239,8 @@ export default function Ajukan() {
                 Pengajuan terkirim
               </h1>
               <p className="max-w-[560px] font-medium text-[16px] leading-6 text-[#55607f]">
-                Nomor <strong className="font-bold text-[#0e1b3d]">{paymentData?.reference || 'PGJ-2511-0042'}</strong>.
-                Admin memverifikasi dalam 1×24 jam kerja dan kamu dikabari lewat email.
+                Nomor <strong className="font-bold text-[#0e1b3d]">{lastRef || '-'}</strong>.
+                Admin memverifikasi dalam 1×24 jam kerja. Setelah disetujui, bayar lewat menu Pengajuan Saya agar event tayang.
               </p>
               <div className="flex w-full flex-col justify-center gap-3 pt-[10px] sm:w-auto sm:flex-row">
                 <button
@@ -1223,9 +1272,9 @@ export default function Ajukan() {
                 <ol className="pt-[18px]">
                   {[
                     { title: 'Dikirim', description: 'Pengajuan diterima sistem', state: 'complete' },
-                    { title: 'Pembayaran terkonfirmasi', description: 'Tagihan paket lunas', state: 'complete' },
                     { title: 'Diverifikasi admin', description: 'Sedang dicek kelengkapan dan duplikasi', state: 'active' },
-                    { title: 'Tayang di Beranda', description: 'Menunggu persetujuan', state: 'pending' },
+                    { title: 'Pembayaran paket', description: 'Dibuka setelah admin menyetujui', state: 'pending' },
+                    { title: 'Tayang di Beranda', description: 'Setelah pembayaran lunas', state: 'pending' },
                   ].map((step, index, arr) => (
                     <li key={step.title} className="flex gap-[14px]">
                       <div className="flex w-7 shrink-0 flex-col items-center">
@@ -1312,7 +1361,7 @@ export default function Ajukan() {
           <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter status">
-                {(['Semua', 'Menunggu', 'Disetujui', 'Ditolak'] as const).map((tab) => {
+                {(['Semua', 'Menunggu', 'Menunggu Pembayaran', 'Disetujui', 'Ditolak'] as const).map((tab) => {
                   const count =
                     tab === 'Semua'
                       ? submissionsList.length
@@ -1403,6 +1452,15 @@ export default function Ajukan() {
                           className="h-11 rounded-xl bg-gradient-to-r from-[#8e5bf6] to-[#be55f7] px-5 font-extrabold text-sm text-white"
                         >
                           Lihat di Beranda
+                        </button>
+                      )}
+                      {item.status === 'Menunggu Pembayaran' && (
+                        <button
+                          type="button"
+                          onClick={() => startPayment(item.raw)}
+                          className="h-11 rounded-xl bg-gradient-to-r from-[#8e5bf6] to-[#be55f7] px-5 font-extrabold text-sm text-white"
+                        >
+                          Bayar Sekarang
                         </button>
                       )}
                       {item.status === 'Ditolak' ? (

@@ -45,6 +45,7 @@ const font = {
 function StatusPill({ status }: { status: SubmissionStatus }) {
   const colors = {
     Menunggu: "bg-[#ffede3] text-[#a3300b]",
+    "Menunggu Pembayaran": "bg-[#e8efff] text-[#2447d6]",
     Disetujui: "bg-[#e3f6ec] text-[#0b6b42]",
     Ditolak: "bg-[#fdeeec] text-[#9b1c12]",
   };
@@ -103,6 +104,7 @@ function Admin() {
   const counts = useMemo(
     () => ({
       Menunggu: events.filter((event) => event.status === "Menunggu").length,
+      Bayar: events.filter((event) => event.status === "Menunggu Pembayaran").length,
       Disetujui: events.filter((event) => event.status === "Disetujui").length,
       Ditolak: events.filter((event) => event.status === "Ditolak").length,
     }),
@@ -137,7 +139,7 @@ function Admin() {
       );
       setNotice(
         status === "Disetujui"
-          ? "Pengajuan berhasil disetujui."
+          ? "Pengajuan disetujui. Penyelenggara diminta membayar agar event tayang."
           : `Pengajuan ditolak: ${reason}.`,
       );
     } catch (error) {
@@ -351,6 +353,10 @@ function Admin() {
               style={{ width: `${(counts.Menunggu / total) * 100}%` }}
             />
             <div
+              className="bg-[#2447d6] transition-[width]"
+              style={{ width: `${(counts.Bayar / total) * 100}%` }}
+            />
+            <div
               className="bg-[#0b6b42] transition-[width]"
               style={{ width: `${(counts.Disetujui / total) * 100}%` }}
             />
@@ -364,6 +370,7 @@ function Admin() {
           >
             {[
               ["asset26.svg", "Menunggu"],
+              ["asset26.svg", "Menunggu Pembayaran"],
               ["asset19.svg", "Disetujui"],
               ["asset10.svg", "Ditolak"],
             ].map(([icon, label]) => (

@@ -164,6 +164,32 @@ submissionsRouter.patch(
   }),
 );
 
+// POST /api/submissions/:id/pay  -> bayar promosi SETELAH admin menyetujui.
+// Hanya status "Menunggu Pembayaran" yang boleh dibayar; lunas -> "Disetujui" (event tayang).
+submissionsRouter.post(
+  "/:id/pay",
+  wrap(async (req, res) => {
+    const row = await findOwn(req, res);
+    if (!row) return;
+    if (row.status !== "Menunggu Pembayaran") {
+      return fail(res, 409, "Pengajuan belum disetujui admin, atau sudah dibayar.");
+    }
+    const paymentReference = str(req.body?.paymentReference, 60);
+    if (!paymentReference) return fail(res, 422, "Referensi pembayaran wajib diisi.");
+    try {
+      await pool.execute(
+        "UPDATE submissions SET status = 'Disetujui', payment_reference = ? WHERE id = ?",
+        [paymentReference, row.id],
+      );
+    } catch (error) {
+      if (error.code === "ER_DUP_ENTRY") return fail(res, 409, "Referensi pembayaran ini sudah dipakai.");
+      throw error;
+    }
+    const [rows] = await pool.execute("SELECT * FROM submissions WHERE id = ?", [row.id]);
+    return ok(res, toSubmissionDto(rows[0]), "Pembayaran tercatat. Event tayang.");
+  }),
+);
+
 // DELETE /api/submissions/:id  -> penyelenggara menghapus event miliknya
 submissionsRouter.delete(
   "/:id",

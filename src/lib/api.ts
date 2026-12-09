@@ -16,7 +16,7 @@ export class BackendError extends Error {
   }
 }
 
-export type SubmissionStatus = "Menunggu" | "Disetujui" | "Ditolak";
+export type SubmissionStatus = "Menunggu" | "Menunggu Pembayaran" | "Disetujui" | "Ditolak";
 
 export type SubmissionDto = {
   id: number;
@@ -166,4 +166,9 @@ export function deleteSubmission(id: number) {
 /** Admin menghapus event/pengajuan apa pun. */
 export function adminDeleteSubmission(id: number) {
   return request<{ id: number }>(`/admin/submissions/${id}`, { method: "DELETE" });
+}
+
+// Bayar pengajuan yang sudah disetujui admin (status -> Disetujui, event tayang)
+export function paySubmission(id: number, paymentReference: string) {
+  return request<SubmissionDto>(`/submissions/${id}/pay`, { method: "POST", body: JSON.stringify({ paymentReference }) });
 }
