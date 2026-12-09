@@ -12,5 +12,9 @@ const statements = sql
   .filter((part) => /CREATE TABLE/i.test(part)); // lewati CREATE DATABASE / USE
 
 for (const statement of statements) await pool.query(statement);
+// Tabel lama belum punya status 'Menunggu Pembayaran' -> penyebab error saat admin menyetujui.
+await pool.query(
+  "ALTER TABLE submissions MODIFY status ENUM('Menunggu','Menunggu Pembayaran','Disetujui','Ditolak') NOT NULL DEFAULT 'Menunggu'",
+);
 console.log(`Migrasi selesai (${statements.length} tabel dicek).`);
 await pool.end();

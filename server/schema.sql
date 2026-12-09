@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   organizer_name VARCHAR(120) NOT NULL,
   organizer_phone VARCHAR(30) NULL,
   plan ENUM('Standar', 'Featured') NOT NULL DEFAULT 'Standar',
-  status ENUM('Menunggu', 'Disetujui', 'Ditolak') NOT NULL DEFAULT 'Menunggu',
+  status ENUM('Menunggu', 'Menunggu Pembayaran', 'Disetujui', 'Ditolak') NOT NULL DEFAULT 'Menunggu',
   reject_reason VARCHAR(255) NULL,
   payment_reference VARCHAR(60) NULL UNIQUE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
