@@ -174,6 +174,8 @@ export default function Home() {
       <section className="hero">
         <img className="hero-ring outer" src={`${A}/asset8.svg`} alt="" />
         <img className="hero-ring accent" src={`${A}/asset27.svg`} alt="" />
+        {/* Spacer setinggi navbar, karena navbar dibuat fixed agar tetap terlihat saat scroll */}
+        <div className="nav-spacer" aria-hidden="true" />
         <header>
           <nav className="container nav">
             <Logo />
