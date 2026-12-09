@@ -1,6 +1,6 @@
 // =============================================================
 // AccountLink.tsx — komponen kecil yang dipakai di semua navbar.
-// - PengajuanLink : link "Pengajuan" (HANYA untuk Penyelenggara),
+// - PengajuanLink : "Pengajuan" (Penyelenggara) / "Panel Admin" (Admin),
 //                   diletakkan tepat di samping "Favorit".
 // - AccountLink   : tombol "Akun" (sudah login) / "Masuk" (belum).
 // =============================================================
@@ -12,10 +12,12 @@ const linkStyle: CSSProperties = { fontWeight: 600, textDecoration: "none", whit
 
 export function PengajuanLink({ className, style }: { className?: string; style?: CSSProperties }) {
   // Mahasiswa tidak bisa mengajukan, Admin memakai halaman Admin, jadi disembunyikan.
-  if (!getToken() || getRole() !== "Penyelenggara") return null;
+  const role = getRole();
+  if (!getToken() || (role !== "Penyelenggara" && role !== "Admin")) return null;
+  // Admin melihat "Panel Admin" supaya perannya jelas saat pindah halaman
   return (
-    <Link to="/ajukan?view=saya" className={className} style={{ ...linkStyle, ...style }}>
-      Pengajuan
+    <Link to={role === "Admin" ? "/admin" : "/ajukan?view=saya"} className={className} style={{ ...linkStyle, ...style }}>
+      {role === "Admin" ? "Panel Admin" : "Pengajuan"}
     </Link>
   );
 }

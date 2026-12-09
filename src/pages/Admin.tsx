@@ -12,6 +12,8 @@ import {
   adminListSubmissions,
   adminReject,
   BackendError,
+  createSubmission,
+  updateSubmission,
   type SubmissionDto,
   type SubmissionStatus,
 } from "../lib/api";
@@ -67,6 +69,10 @@ function Admin() {
   const [reason, setReason] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // Form tambah/edit event oleh admin: form = data isian, editId = null berarti "tambah baru"
+  const emptyForm = { title: "", category: "Seminar", date: "", time: "", place: "", fee: "Gratis", description: "", organizerName: "", organizerPhone: "" };
+  const [form, setForm] = useState<typeof emptyForm | null>(null);
+  const [editId, setEditId] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -146,6 +152,29 @@ function Admin() {
     }
   }
 
+  // Simpan event dari form admin. Tambah baru langsung berstatus Disetujui (tayang di Beranda).
+  async function saveForm() {
+    if (!form || saving) return;
+    setSaving(true);
+    try {
+      if (editId === null) {
+        const created = await createSubmission({ ...form, plan: "Standar" });
+        setEvents((current) => [created, ...current]);
+        setSelectedId(created.id);
+        setNotice("Event ditambahkan dan langsung tayang.");
+      } else {
+        const updated = await updateSubmission(editId, form);
+        setEvents((current) => current.map((event) => (event.id === editId ? updated : event)));
+        setNotice("Event diperbarui.");
+      }
+      setForm(null);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Gagal menyimpan event.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   // Hapus event (permanen). Event yang sudah tayang ikut hilang dari Beranda.
   async function removeEvent() {
     if (!selected || saving) return;
@@ -175,7 +204,7 @@ function Admin() {
 
   return (
     <div className="min-h-dvh bg-[#f5f6fa] text-[#0e1b3d]">
-      <header className="bg-[#0e1b3d]">
+      <header className="sticky top-0 z-50 bg-[#0e1b3d]">
         <nav
           aria-label="Navigasi utama"
           className="mx-auto flex h-[84px] w-full max-w-[1200px] items-center justify-between px-5 xl:px-0"
@@ -280,6 +309,13 @@ function Admin() {
           >
             Dashboard Verifikasi
           </h1>
+          <button
+            type="button"
+            onClick={() => { setEditId(null); setForm(emptyForm); }}
+            className={`${font.bold} mt-5 h-11 rounded-xl bg-gradient-to-r from-[#8e5bf6] to-[#be55f7] px-5 text-[14px] text-white`}
+          >
+            + Tambah event
+          </button>
         </div>
 
         {loadError && (
@@ -536,6 +572,16 @@ function Admin() {
                 </div>
                 <button
                   type="button"
+                  onClick={() => {
+                    setEditId(selected.id);
+                    setForm({ title: selected.title, category: selected.category, date: selected.date, time: selected.time, place: selected.place, fee: selected.fee, description: selected.description ?? "", organizerName: selected.organizerName, organizerPhone: selected.organizerPhone ?? "" });
+                  }}
+                  className={`${font.bold} mt-[10px] h-11 w-full rounded-xl border border-[#d5daea] bg-white text-[14px] hover:border-[#2447d6]`}
+                >
+                  Edit event
+                </button>
+                <button
+                  type="button"
                   disabled={saving}
                   onClick={removeEvent}
                   className={`${font.bold} mt-[10px] h-11 w-full rounded-xl border border-[#d5daea] bg-white text-[14px] text-[#9b1c12] transition-colors hover:border-[#9b1c12] disabled:opacity-60`}
@@ -582,6 +628,35 @@ function Admin() {
           </aside>
         </div>
       </main>
+
+      {/* ===== Modal tambah / edit event (Admin) ===== */}
+      {form && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onMouseDown={() => setForm(null)}>
+          <div role="dialog" aria-modal="true" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6" onMouseDown={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-extrabold">{editId === null ? "Tambah event" : "Edit event"}</h2>
+            {(
+              [
+                ["title", "Judul"], ["category", "Kategori (Seminar, Workshop, Lomba, Bazar, Kuliah Umum)"],
+                ["date", "Tanggal (contoh: Sab, 19 Des 2026)"], ["time", "Jam (contoh: 13.00 – 16.00)"],
+                ["place", "Tempat"], ["fee", "Biaya"], ["organizerName", "Penyelenggara"], ["organizerPhone", "Nomor WhatsApp contact person"],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="mt-3 block text-sm font-semibold">
+                {label}
+                <input value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className="mt-1 h-11 w-full rounded-xl border border-[#d5daea] px-3 font-normal" />
+              </label>
+            ))}
+            <label className="mt-3 block text-sm font-semibold">
+              Deskripsi
+              <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} className="mt-1 w-full rounded-xl border border-[#d5daea] p-3 font-normal" />
+            </label>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button type="button" onClick={() => setForm(null)} className="h-11 rounded-xl border border-[#d5daea] px-5 text-sm font-bold">Batal</button>
+              <button type="button" disabled={saving} onClick={saveForm} className="h-11 rounded-xl bg-[#0e1b3d] px-5 text-sm font-extrabold text-white disabled:opacity-60">{saving ? "Menyimpan…" : "Simpan"}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

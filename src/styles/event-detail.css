@@ -680,3 +680,6 @@ a.primary-button { display: flex; align-items: center; justify-content: center; 
 .cp-row strong { display: block; color: #0e1b3d; font-size: 17px; }
 .cp-row small { display: block; color: #55607f; font-size: 14px; }
 .cp-info { margin: 0; padding: 14px 16px; border-radius: 14px; background: #eef1ff; color: #0e1b3d; font-size: 14px; }
+
+/* Navbar menempel di atas saat scroll */
+.detail-page .site-header, .jadwalku-page .site-header { position: sticky; top: 0; z-index: 50; }

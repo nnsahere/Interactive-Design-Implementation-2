@@ -4,14 +4,18 @@
 // sama di semua halaman (Beranda, Detail, Jadwalku, Ajukan, Admin).
 // =============================================================
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getToken, getUser } from "./auth";
 
-const KEY = "wikiwave:favorites";
+// Favorit disimpan per akun. Belum login = tidak ada favorit.
+const keyFor = () => `wikiwave:favorites:${getUser()?.id ?? "guest"}`;
 const EVENT = "wikiwave:favorites-change"; // sinyal agar semua komponen ikut update
 export const DEFAULT_FAVORITES = [2, 3, 4, 5];
 
 function read(): number[] {
   try {
-    const raw = localStorage.getItem(KEY);
+    if (!getToken()) return [];
+    const raw = localStorage.getItem(keyFor());
     return raw ? (JSON.parse(raw) as number[]) : DEFAULT_FAVORITES;
   } catch {
     return DEFAULT_FAVORITES;
@@ -20,7 +24,7 @@ function read(): number[] {
 
 function write(ids: number[]) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(ids));
+    localStorage.setItem(keyFor(), JSON.stringify(ids));
   } catch {
     /* penyimpanan penuh / diblokir: abaikan */
   }
@@ -29,6 +33,7 @@ function write(ids: number[]) {
 
 /** Hook favorit: daftar id, cek, toggle, dan reset ke contoh. */
 export function useFavorites() {
+  const navigate = useNavigate();
   const [ids, setIds] = useState<number[]>(read);
 
   useEffect(() => {
@@ -44,7 +49,11 @@ export function useFavorites() {
   return {
     ids,
     has: (id: number) => ids.includes(id),
-    toggle: (id: number) => write(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]),
+    // Menyimpan event wajib login; kalau belum, diarahkan ke halaman masuk.
+    toggle: (id: number) => {
+      if (!getToken()) return navigate("/login");
+      write(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+    },
     reset: () => write(DEFAULT_FAVORITES),
   };
 }

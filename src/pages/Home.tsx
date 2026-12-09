@@ -39,6 +39,9 @@ const features = [
   ],
 ];
 
+// Tujuan tombol "Coba demo": Jadwalku, detail event, form ajukan (penyelenggara), panel admin
+const demoRoutes = ["/jadwalku", "/event/1", "/ajukan", "/admin"];
+
 const steps = [
   ["Ajukan event", "Isi data, unggah poster, pilih paket."],
   ["Diverifikasi admin", "Admin memeriksa dan menyetujui, atau menolak dengan alasan."],
@@ -138,7 +141,6 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const events = useAllEvents(); // event contoh + event yang sudah disetujui admin
   const favorites = useFavorites(); // favorit tersimpan di browser
-  const [openFeature, setOpenFeature] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const filtered = useMemo(
@@ -336,10 +338,10 @@ export default function Home() {
           </div>
           <div className="feature-list">
             {features.map(([title, description], index) => (
-              <div className={`feature ${openFeature === index ? "open" : ""}`} key={title}>
+              <div className={`feature`} key={title}>
                 <button
-                  onClick={() => setOpenFeature(openFeature === index ? null : index)}
-                  aria-expanded={openFeature === index}
+                  // "Coba demo" membuka halaman fitur yang sesuai
+                  onClick={() => index < demoRoutes.length && navigate(demoRoutes[index])}
                 >
                   <span>
                     <strong>{title}</strong>
@@ -351,11 +353,6 @@ export default function Home() {
                     </em>
                   )}
                 </button>
-                {openFeature === index && (
-                  <div className="demo-note">
-                    Demo fitur aktif — klik lagi untuk menutup pratinjau.
-                  </div>
-                )}
               </div>
             ))}
           </div>

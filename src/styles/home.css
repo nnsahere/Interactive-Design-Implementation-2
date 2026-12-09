@@ -45,8 +45,9 @@
 :where(.home-page) header {
   height: 84px;
   background: var(--navy);
-  position: relative;
-  z-index: 10;
+  position: sticky; /* navbar tetap terlihat saat scroll */
+  top: 0;
+  z-index: 50;
 }
 :where(.home-page) .nav {
   height: 84px;

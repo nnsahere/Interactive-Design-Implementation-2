@@ -49,7 +49,7 @@ export default function Register() {
           <div className="role-tabs">
             {(["Mahasiswa", "Penyelenggara"] as const).map((item) => (
               <button key={item} type="button" aria-pressed={role === item} className={role === item ? "role-tab active" : "role-tab"} onClick={() => setRole(item)}>
-                {item}
+                {item === "Mahasiswa" ? "Umum" : item}
               </button>
             ))}
           </div>

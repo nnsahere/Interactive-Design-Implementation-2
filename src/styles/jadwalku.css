@@ -370,3 +370,5 @@
 :where(.jadwalku-page) .timeline-axis span { font-size: 9px; }
 :where(.jadwalku-page) .event-bar { font-size: 10px; padding: 0 5px; }
 }
+/* Navbar menempel di atas saat scroll */
+.detail-page .site-header, .jadwalku-page .site-header { position: sticky; top: 0; z-index: 50; }

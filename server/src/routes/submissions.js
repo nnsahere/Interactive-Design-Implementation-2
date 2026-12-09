@@ -60,8 +60,8 @@ submissionsRouter.post(
       const [result] = await pool.execute(
         `INSERT INTO submissions
           (user_id, title, category, fee, event_date, event_time, place, description,
-           organizer_name, organizer_phone, plan, payment_reference)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           organizer_name, organizer_phone, plan, payment_reference, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           req.user.id,
           data.title,
@@ -75,6 +75,8 @@ submissionsRouter.post(
           data.organizerPhone,
           data.plan,
           data.paymentReference,
+          // Event yang ditambahkan Admin langsung tayang (tanpa pembayaran/verifikasi)
+          req.user.role === "Admin" ? "Disetujui" : "Menunggu",
         ],
       );
       insertId = result.insertId;
@@ -117,7 +119,10 @@ async function findOwn(req, res) {
     fail(res, 400, "ID pengajuan tidak valid.");
     return null;
   }
-  const [rows] = await pool.execute("SELECT * FROM submissions WHERE id = ? AND user_id = ?", [id, req.user.id]);
+  // Admin boleh mengakses semua event; Penyelenggara hanya miliknya sendiri
+  const [rows] = req.user.role === "Admin"
+    ? await pool.execute("SELECT * FROM submissions WHERE id = ?", [id])
+    : await pool.execute("SELECT * FROM submissions WHERE id = ? AND user_id = ?", [id, req.user.id]);
   if (!rows[0]) {
     fail(res, 404, "Pengajuan tidak ditemukan.");
     return null;
@@ -145,9 +150,14 @@ submissionsRouter.patch(
     await pool.execute(
       `UPDATE submissions
        SET title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?,
-           status = 'Menunggu', reject_reason = NULL, reviewed_at = NULL, reviewed_by = NULL
+           status = ?, reject_reason = ?, reviewed_at = ?, reviewed_by = ?
        WHERE id = ?`,
-      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description, row.id],
+      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description,
+        // Admin: status tetap. Penyelenggara: kembali "Menunggu" untuk diperiksa ulang.
+        ...(req.user.role === "Admin"
+          ? [row.status, row.reject_reason, row.reviewed_at, row.reviewed_by]
+          : ["Menunggu", null, null, null]),
+        row.id],
     );
     const [rows] = await pool.execute("SELECT * FROM submissions WHERE id = ?", [row.id]);
     return ok(res, toSubmissionDto(rows[0]), "Perubahan disimpan, menunggu verifikasi ulang admin.");

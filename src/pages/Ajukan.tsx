@@ -466,7 +466,7 @@ export default function Ajukan() {
   return (
     <div className="min-h-dvh bg-[#f5f6fa] text-[#0e1b3d]">
       {/* NAVBAR */}
-      <header className="relative bg-[#0e1b3d]">
+      <header className="sticky top-0 z-50 bg-[#0e1b3d]">
         <div className="mx-auto flex h-[84px] max-w-[1200px] items-center justify-between px-5 xl:px-0">
           <Link
             to="/"

@@ -51,7 +51,7 @@ export default function Account() {
           <div className="form-heading">
             <h2>Pengaturan akun</h2>
             <p>{user.email}</p>
-            <p>Peran: <strong>{user.role}</strong></p>
+            <p>Peran: <strong>{user.role === "Mahasiswa" ? "Umum" : user.role}</strong></p>
           </div>
           <label className="field"><span>Nama</span><input name="name" defaultValue={user.name} required maxLength={120} /></label>
           <label className="field"><span>Kata sandi lama (isi jika ingin ganti)</span><input name="currentPassword" type="password" autoComplete="current-password" /></label>
