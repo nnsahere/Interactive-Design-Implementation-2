@@ -984,3 +984,46 @@ article:has(.wikiwave-manage-menu[open]) {
 .wikiwave-manage-menu[open] {
   z-index: 50;
 }
+
+/* Gradient agar judul event tetap terbaca */
+.event-card .poster {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.event-card .poster:has(img.object-cover)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 30%,
+    rgba(0, 0, 0, 0.25) 55%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.event-card .poster h3 {
+  position: relative;
+  z-index: 2;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.event-card .poster-pills {
+  z-index: 3;
+}
+
+
+.feature-demo { padding: 22px 0; }
+.feature-demo-link { display: inline-block; margin-top: 10px; color: #2447d6; font-weight: 700; }
+.home-page .featured-carousel { position: relative; display: block; min-width: 0; }
+.home-page .featured-carousel .featured-card { width: 100%; max-width: none; }
+.home-page .featured-carousel .featured-arrow { position: absolute; top: 42%; z-index: 5; }
+.home-page .featured-carousel .featured-arrow:first-child { left: 8px; }
+.home-page .featured-carousel .featured-arrow:last-child { right: 8px; }
+@media(min-width: 1001px) { .home-page .hero-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 7vw, 100px); } }
+.home-page .event-card .poster:has(img.object-cover)::after { background: linear-gradient(transparent 25%, rgba(0,0,0,.88)); }

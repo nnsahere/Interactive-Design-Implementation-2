@@ -23,7 +23,13 @@ submissionsRouter.post(
   "/",
   wrap(async (req, res) => {
     const body = req.body ?? {};
+    if (body.registrationUrl && !/^https?:\/\/[^\s]+$/i.test(body.registrationUrl)) return fail(res, 422, "Tautan harus menggunakan http atau https.");
     const data = {
+      requirements: str(body.requirements, 2000) || null,
+      registrationUrl: str(body.registrationUrl, 2000) || null,
+      organizerEmail: str(body.organizerEmail, 2000) || null,
+      audience: str(body.audience, 2000) || null,
+      eventMode: str(body.eventMode, 2000) || null,
       title: str(body.title, 200),
       category: str(body.category, 50),
       fee: str(body.fee, 30) || "Gratis",
@@ -67,8 +73,8 @@ submissionsRouter.post(
       const [result] = await pool.execute(
         `INSERT INTO submissions
           (user_id, title, category, fee, event_date, event_time, place, description,
-           organizer_name, organizer_phone, plan, payment_reference, status, poster_data)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           organizer_name, organizer_phone, plan, payment_reference, status, poster_data, requirements, registration_url, organizer_email, audience, event_mode)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           req.user.id,
           data.title,
@@ -86,6 +92,12 @@ submissionsRouter.post(
           req.user.role === "Admin" ? "Disetujui" : "Menunggu",
           // Poster opsional.
           data.posterDataUrl,
+          data.requirements,
+          data.registrationUrl,
+          data.organizerEmail,
+          data.audience,
+          data.eventMode,
+
         ],
       );
       insertId = result.insertId;
@@ -153,7 +165,13 @@ submissionsRouter.patch(
       body.posterDataUrl.length > 7 * 1024 * 1024
     )) return fail(res, 422, "Poster harus PNG, JPG, atau WEBP dengan ukuran maksimal 5 MB.");
 
+    if (body.registrationUrl && !/^https?:\/\/[^\s]+$/i.test(body.registrationUrl)) return fail(res, 422, "Tautan harus menggunakan http atau https.");
     const data = {
+      requirements: typeof body.requirements === "string" ? str(body.requirements, 2000) || null : row.requirements,
+      registrationUrl: typeof body.registrationUrl === "string" ? str(body.registrationUrl, 2000) || null : row.registration_url,
+      organizerEmail: typeof body.organizerEmail === "string" ? str(body.organizerEmail, 2000) || null : row.organizer_email,
+      audience: typeof body.audience === "string" ? str(body.audience, 2000) || null : row.audience,
+      eventMode: typeof body.eventMode === "string" ? str(body.eventMode, 2000) || null : row.event_mode,
       title: str(body.title, 200) || row.title,
       category: str(body.category, 50) || row.category,
       fee: str(body.fee, 30) || row.fee,
@@ -166,10 +184,10 @@ submissionsRouter.patch(
     };
     await pool.execute(
       `UPDATE submissions
-       SET title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?, poster_data = ?,
+       SET title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?, poster_data = ?, requirements = ?, registration_url = ?, organizer_email = ?, audience = ?, event_mode = ?,
            status = ?, reject_reason = ?, reviewed_at = ?, reviewed_by = ?
        WHERE id = ?`,
-      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description, data.posterDataUrl,
+      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description, data.posterDataUrl, data.requirements, data.registrationUrl, data.organizerEmail, data.audience, data.eventMode,
         // Admin: status tetap. Penyelenggara: kembali "Menunggu" untuk diperiksa ulang.
         ...(req.user.role === "Admin"
           ? [row.status, row.reject_reason, row.reviewed_at, row.reviewed_by]

@@ -111,14 +111,14 @@ export default function EventDetail() {
                     Terverifikasi
                   </span>
                 </div>
-                <h1>{event.posterTitle}</h1>
+                {!event.posterDataUrl && <h1>{event.posterTitle}</h1>}
               </section>
 
               <section id="details" className="title-block">
                 <p className="eyebrow">{event.category}</p>
                 <h2>{event.title}</h2>
                 <p className="organizer">
-                  Penyelenggara: {event.organizer} · {event.public ? "Terbuka untuk umum" : "Kampus"}
+                  Penyelenggara: {event.organizer} · {event.audience || (event.real ? "Cakupan belum dicantumkan" : event.public ? "Terbuka untuk umum" : "Kampus")}
                 </p>
               </section>
 
@@ -139,18 +139,19 @@ export default function EventDetail() {
                   <div>
                     <span className="info-label">Lokasi</span>
                     <strong>{event.place}</strong>
-                    <span className="info-meta">{/daring|zoom|online/i.test(event.place) ? "daring" : "luring"}</span>
+                    <span className="info-meta">{event.eventMode || (event.real ? "" : /daring|zoom|online/i.test(event.place) ? "daring" : "luring")}</span>
                   </div>
                 </div>
               </section>
 
               <section className="text-section">
                 <h3>Tentang acara</h3>
-                <p>{event.description}</p>
+                <p>{event.description || "Deskripsi belum tersedia."}</p>
               </section>
 
               <section className="text-section">
                 <h3>Syarat pendaftaran</h3>
+                {!event.requirements.length && <p>Syarat belum dicantumkan.</p>}
                 <ul>
                   {event.requirements.map((item) => (
                     <li key={item}>{item}</li>
@@ -201,7 +202,7 @@ export default function EventDetail() {
                 target={event.link || wa ? "_blank" : undefined}
                 rel="noreferrer"
               >
-                Daftar lewat tautan penyelenggara ↗
+                {event.link ? "Daftar lewat tautan penyelenggara ↗" : wa ? "Daftar melalui WhatsApp ↗" : "Lihat kontak penyelenggara"}
               </a>
               <button
                 className={`secondary-button ${saved ? "is-saved" : ""}`}

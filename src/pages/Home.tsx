@@ -387,16 +387,13 @@ export default function Home() {
           <div className="feature-list">
             {features.map(([title, description], index) => (
               <div className={`feature`} key={title}>
-                <button
-                  type="button"
-                  style={{ cursor: "default" }}
-                  tabIndex={-1}
-                >
+                <div className="feature-demo">
                   <span>
                     <strong>{title}</strong>
                     <small>{description}</small>
+                    <Link className="feature-demo-link" to={["/jadwalku", "/#events", "/ajukan"][index] ?? "/#events"}>{["Coba fitur Jadwalku", "Jelajahi event", "Coba ajukan event"][index] ?? "Lihat fitur"} ↗</Link>
                   </span>
-                </button>
+                </div>
               </div>
             ))}
           </div>

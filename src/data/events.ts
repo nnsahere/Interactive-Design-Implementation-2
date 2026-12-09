@@ -32,6 +32,8 @@ export type EventItem = {
   cpPhone: string; // nomor WhatsApp contact person
   description: string;
   requirements: string[];
+  eventMode?: string;
+  audience?: string;
   agenda: [string, string][]; // [jam, kegiatan]
   email: string; // kontak penyelenggara
   link: string; // tautan resmi acara (website / IG / form)
@@ -122,9 +124,14 @@ export function fromSubmission(s: PublicEventDto): EventItem {
     color: COLORS[s.category] ?? "#2447d6",
     featured: s.plan === "Featured",
     posterDataUrl: s.posterDataUrl ?? null,
-    description: s.description || base.description,
-    email: "",
-    link: "",
+    description: s.description || "",
+    requirements: (s.requirements ?? "").split(/\r?\n/).filter(Boolean),
+    agenda: [],
+    email: s.organizerEmail ?? "",
+    link: /^https?:\/\//i.test(s.registrationUrl ?? "") ? s.registrationUrl! : "",
+    audience: s.audience ?? "",
+    eventMode: s.eventMode ?? "",
+    public: s.audience !== "Dalam kampus",
     cpName: s.organizerName,
     cpRole: "Penyelenggara",
     cpPhone: s.organizerPhone ?? "",

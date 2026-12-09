@@ -30,13 +30,18 @@ export type SubmissionDto = {
   description: string | null;
   organizerName: string;
   organizerPhone: string | null;
-  organizerEmail?: string;
   plan: "Standar" | "Featured";
   status: SubmissionStatus;
   rejectReason: string | null;
   createdAt: string;
   reviewedAt: string | null;
   posterDataUrl?: string | null;
+  requirements?: string;
+  registrationUrl?: string;
+  organizerEmail?: string;
+  audience?: string;
+  eventMode?: string;
+
 };
 
 export type CreateSubmissionInput = {
@@ -52,6 +57,12 @@ export type CreateSubmissionInput = {
   plan: "Standar" | "Featured";
   paymentReference?: string;
   posterDataUrl?: string | null;
+  requirements?: string;
+  registrationUrl?: string;
+  organizerEmail?: string;
+  audience?: string;
+  eventMode?: string;
+
 };
 
 async function request<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
@@ -139,7 +150,7 @@ export function deleteAccount() {
 // Event yang sudah DISETUJUI admin, dipakai Beranda & halaman detail.
 export type PublicEventDto = Pick<
   SubmissionDto,
-  "id" | "title" | "category" | "fee" | "date" | "time" | "place" | "description" | "organizerName" | "organizerPhone" | "plan" | "posterDataUrl"
+  "id" | "title" | "category" | "fee" | "date" | "time" | "place" | "description" | "organizerName" | "organizerPhone" | "plan" | "posterDataUrl" | "requirements" | "registrationUrl" | "organizerEmail" | "audience" | "eventMode"
 >;
 
 export function publicEvents() {
@@ -152,7 +163,7 @@ export function publicEvent(id: number) {
 
 // --- Edit / hapus event ---
 export type EditSubmissionInput = Partial<
-  Pick<SubmissionDto, "title" | "category" | "fee" | "date" | "time" | "place" | "description" | "posterDataUrl">
+  Pick<SubmissionDto, "title" | "category" | "fee" | "date" | "time" | "place" | "description" | "posterDataUrl" | "requirements" | "registrationUrl" | "organizerEmail" | "audience" | "eventMode">
 >;
 
 /** Penyelenggara mengedit event miliknya (status kembali Menunggu). */

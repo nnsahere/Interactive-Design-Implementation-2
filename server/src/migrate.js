@@ -23,5 +23,9 @@ if (!posterColumn.length) {
 await pool.query(
   "ALTER TABLE submissions MODIFY status ENUM('Menunggu','Menunggu Pembayaran','Disetujui','Ditolak') NOT NULL DEFAULT 'Menunggu'",
 );
+for (const column of ['requirements','registration_url','organizer_email','audience','event_mode']) {
+  const [rows] = await pool.execute("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND COLUMN_NAME = ?", [column]);
+  if (!rows.length) await pool.query(`ALTER TABLE submissions ADD COLUMN ${column} TEXT NULL`);
+}
 console.log(`Migrasi selesai (${statements.length} tabel dicek).`);
 await pool.end();

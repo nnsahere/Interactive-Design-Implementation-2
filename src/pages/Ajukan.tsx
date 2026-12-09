@@ -40,6 +40,10 @@ type FormData = {
   time: string
   place: string
   description: string
+  requirements: string
+  registrationUrl: string
+  audience: string
+  eventMode: string
   customerName: string
   customerEmail: string
   customerPhone: string
@@ -61,6 +65,11 @@ const initialForm: FormData = {
   time: '',
   place: '',
   description: '',
+  requirements: '',
+  registrationUrl: '',
+  audience: '',
+  eventMode: '',
+
   customerName: '',
   customerEmail: '',
   customerPhone: '',
@@ -340,6 +349,12 @@ export default function Ajukan() {
         time: form.time,
         place: form.place,
         description: form.description,
+        organizerEmail: form.customerEmail,
+        requirements: form.requirements,
+        registrationUrl: form.registrationUrl,
+        audience: form.audience,
+        eventMode: form.eventMode,
+
         organizerName: form.customerName,
         organizerPhone: form.customerPhone,
         plan: plan === 'featured' ? 'Featured' : 'Standar',
@@ -369,6 +384,12 @@ export default function Ajukan() {
       time: item.time,
       place: item.place,
       description: item.description ?? '',
+      customerEmail: item.organizerEmail ?? '',
+      requirements: item.requirements ?? '',
+      registrationUrl: item.registrationUrl ?? '',
+      audience: item.audience ?? '',
+      eventMode: item.eventMode ?? '',
+
       customerName: item.organizerName,
       customerPhone: item.organizerPhone ?? prev.customerPhone,
     }))
@@ -686,6 +707,10 @@ export default function Ajukan() {
                   onChange={updateForm}
                   multiline
                 />
+                <Field label="Syarat pendaftaran" name="requirements" value={form.requirements} onChange={updateForm} multiline />
+                <Field label="Tautan pendaftaran event" name="registrationUrl" value={form.registrationUrl} onChange={updateForm} />
+                <Field label="Cakupan peserta" name="audience" value={form.audience} onChange={updateForm} />
+                <Field label="Metode pelaksanaan" name="eventMode" value={form.eventMode} onChange={updateForm} />
                 <div className="rounded-2xl border border-dashed border-[#b8bfd6] p-4">
                   <label className="flex cursor-pointer flex-col gap-2 text-sm font-bold text-[#2b3558]">
                     Poster / gambar event
@@ -712,6 +737,7 @@ export default function Ajukan() {
                 </div>
                 <div className="border-t border-[#eef0f6] pt-4">
                   <p className="mb-3 font-extrabold text-sm text-[#0e1b3d]">Kontak Penyelenggara</p>
+                  <Field label="Email publik penyelenggara" name="customerEmail" value={form.customerEmail} onChange={updateForm} />
                   <div className="flex flex-col gap-4 sm:flex-row">
                     <Field
                       label="Nama Penyelenggara"
@@ -852,7 +878,7 @@ export default function Ajukan() {
                 <h2 className="font-extrabold text-lg tracking-[-0.3px]">Status pengajuan</h2>
                 <p className="font-medium text-sm text-[#55607f]">Setelah dikirim, kamu bisa memantau tiap tahap.</p>
                 <div className="pt-[18px]">
-                  <StatusItem title="Dikirim" description="Pengajuan diterima sistem" complete number={1} />
+                  <StatusItem title="Dikirim" description="Pengajuan belum dikirim" complete={false} number={1} />
                   <StatusItem title="Diverifikasi admin" description="Menunggu pemeriksaan kelengkapan dan duplikasi" complete={false} number={2} />
                   <StatusItem
                     title="Disetujui"
@@ -1697,6 +1723,12 @@ export default function Ajukan() {
                 ['time', 'Jam (contoh: 13.00 – 16.00)'],
                 ['place', 'Tempat'],
                 ['fee', 'Biaya'],
+                ['requirements', 'Syarat pendaftaran'],
+                ['registrationUrl', 'Tautan pendaftaran event'],
+                ['audience', 'Cakupan peserta'],
+                ['eventMode', 'Metode pelaksanaan'],
+                ['organizerEmail', 'Email publik penyelenggara'],
+
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="mt-3 block text-sm font-semibold text-[#0e1b3d]">

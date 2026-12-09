@@ -20,6 +20,12 @@ const toPublic = (row) => ({
   place: row.place,
   description: row.description,
   posterDataUrl: row.poster_data ?? null,
+    requirements: row.requirements ?? "",
+    registrationUrl: row.registration_url ?? "",
+    organizerEmail: row.organizer_email ?? "",
+    audience: row.audience ?? "",
+    eventMode: row.event_mode ?? "",
+
   organizerName: row.organizer_name,
   organizerPhone: row.organizer_phone, // nomor contact person (memang untuk dihubungi publik)
   plan: row.plan,
