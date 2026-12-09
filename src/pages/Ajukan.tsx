@@ -1520,14 +1520,14 @@ export default function Ajukan() {
                         </button>
                       )}
                       {/* Edit & hapus event milik sendiri: digabung dalam satu menu */}
-                      <details className="relative">
+                      <details className="relative wikiwave-manage-menu">
                         <summary
                           aria-label="Aksi lainnya"
                           className="flex h-11 cursor-pointer list-none items-center rounded-xl border border-[#d5daea] px-4 font-bold text-sm text-[#0e1b3d] hover:border-[#2447d6] [&::-webkit-details-marker]:hidden"
                         >
                           Kelola ▾
                         </summary>
-                        <div className="absolute right-0 z-20 mt-2 w-40 overflow-hidden rounded-xl border border-[#e3e6ef] bg-white shadow-lg">
+                        <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-[#e3e6ef] bg-white shadow-lg">
                           <button
                             type="button"
                             onClick={(e) => {

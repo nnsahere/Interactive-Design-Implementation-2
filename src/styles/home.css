@@ -947,3 +947,40 @@
     height: 220px;
   }
 }
+
+
+/* Hero carousel transition */
+@keyframes wikiwaveSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.home-page .featured-carousel .featured-card {
+  animation: wikiwaveSlideIn 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .featured-carousel .featured-card {
+    animation: none;
+  }
+}
+
+/* Fix dropdown Kelola */
+article:has(.wikiwave-manage-menu) {
+  position: relative;
+  overflow: visible !important;
+}
+
+article:has(.wikiwave-manage-menu[open]) {
+  z-index: 40;
+}
+
+.wikiwave-manage-menu[open] {
+  z-index: 50;
+}

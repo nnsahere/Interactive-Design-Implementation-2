@@ -1,7 +1,7 @@
 // =============================================================
 // Home.tsx — Beranda: hero, pencarian, filter kategori, daftar event (contoh + yang disetujui admin).
 // =============================================================
-import { useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AccountLink, { PengajuanLink } from "./AccountLink";
 import { useAllEvents, type EventItem } from "../data/events";
@@ -152,6 +152,23 @@ export default function Home() {
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const featuredItem = featuredEvents[featuredIndex] ?? featuredEvents[0];
 
+  useEffect(() => {
+    if (featuredEvents.length <= 1) return;
+
+    const timer = window.setTimeout(() => {
+      setFeaturedIndex((index) =>
+        (index + 1) % featuredEvents.length
+      );
+    }, 5000);
+
+    return () => window.clearTimeout(timer);
+  }, [featuredIndex, featuredEvents.length]);
+
+  useEffect(() => {
+    setFeaturedIndex(0);
+  }, [featuredEvents.length]);
+
+
   const filtered = useMemo(
     () =>
       events.filter((event) => {
@@ -250,7 +267,7 @@ export default function Home() {
                 disabled={featuredEvents.length < 2}
               >‹</button>
               <a
-                className="featured-card"
+                key={featuredItem.id} className="featured-card"
                 href={`/event/${featuredItem.id}`}
                 aria-label={`Lihat ${featuredItem.title}`}
                 onClick={(e) => { e.preventDefault(); navigate(`/event/${featuredItem.id}`); }}
