@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="logo-mark">
+<path id="Vector" d="M2.28571 18.2857C5.71429 10.2857 9.14286 10.2857 12.5714 18.2857C16 26.2857 19.4286 26.2857 22.8571 18.2857C26.2857 10.2857 28.5714 12.5714 29.7143 14.8571" stroke-width="3.42857" stroke-linecap="round" stroke="url(#paint0_linear_0_29)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_29" x1="2.28571" y1="18.2857" x2="29.7143" y2="18.2857" gradientUnits="userSpaceOnUse">
+<stop offset="0.197163" stop-color="#8C5BF6"/>
+<stop offset="0.976035" stop-color="#0483C7"/>
+</linearGradient>
+</defs>
+</svg>
