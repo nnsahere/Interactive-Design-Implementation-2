@@ -31,11 +31,18 @@ submissionsRouter.post(
       time: str(body.time, 40),
       place: str(body.place, 200),
       description: str(body.description, 2000) || null,
+      posterDataUrl: typeof body.posterDataUrl === "string" && body.posterDataUrl.startsWith("data:image/") ? body.posterDataUrl : null,
       organizerName: str(body.organizerName, 120),
       organizerPhone: str(body.organizerPhone, 30) || null,
       plan: body.plan === "Featured" ? "Featured" : "Standar",
       paymentReference: str(body.paymentReference, 60) || null,
     };
+
+    if (body.posterDataUrl != null && (
+      typeof body.posterDataUrl !== "string" ||
+      !/^data:image\/(png|jpeg|webp);base64,/.test(body.posterDataUrl) ||
+      body.posterDataUrl.length > 7 * 1024 * 1024
+    )) return fail(res, 422, "Poster harus PNG, JPG, atau WEBP dengan ukuran maksimal 5 MB.");
 
     const missing = ["title", "category", "date", "time", "place", "organizerName"].filter(
       (field) => !data[field],
@@ -60,8 +67,8 @@ submissionsRouter.post(
       const [result] = await pool.execute(
         `INSERT INTO submissions
           (user_id, title, category, fee, event_date, event_time, place, description,
-           organizer_name, organizer_phone, plan, payment_reference, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           organizer_name, organizer_phone, plan, payment_reference, status, poster_data)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           req.user.id,
           data.title,
@@ -75,6 +82,8 @@ submissionsRouter.post(
           data.organizerPhone,
           data.plan,
           data.paymentReference,
+          // Poster opsional; validasi format dan ukuran dilakukan sebelum penyimpanan.
+          data.posterDataUrl,
           // Event yang ditambahkan Admin langsung tayang (tanpa pembayaran/verifikasi)
           req.user.role === "Admin" ? "Disetujui" : "Menunggu",
         ],
@@ -138,6 +147,12 @@ submissionsRouter.patch(
     const row = await findOwn(req, res);
     if (!row) return;
     const body = req.body ?? {};
+    if (body.posterDataUrl != null && (
+      typeof body.posterDataUrl !== "string" ||
+      !/^data:image\/(png|jpeg|webp);base64,/.test(body.posterDataUrl) ||
+      body.posterDataUrl.length > 7 * 1024 * 1024
+    )) return fail(res, 422, "Poster harus PNG, JPG, atau WEBP dengan ukuran maksimal 5 MB.");
+
     const data = {
       title: str(body.title, 200) || row.title,
       category: str(body.category, 50) || row.category,
@@ -146,13 +161,15 @@ submissionsRouter.patch(
       time: str(body.time, 40) || row.event_time,
       place: str(body.place, 200) || row.place,
       description: typeof body.description === "string" ? str(body.description, 2000) || null : row.description,
+      posterDataUrl: body.posterDataUrl === null ? null :
+        typeof body.posterDataUrl === "string" && body.posterDataUrl.startsWith("data:image/") ? body.posterDataUrl : row.poster_data,
     };
     await pool.execute(
       `UPDATE submissions
-       SET title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?,
+       SET title = ?, category = ?, fee = ?, event_date = ?, event_time = ?, place = ?, description = ?, poster_data = ?,
            status = ?, reject_reason = ?, reviewed_at = ?, reviewed_by = ?
        WHERE id = ?`,
-      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description,
+      [data.title, data.category, data.fee, data.date, data.time, data.place, data.description, data.posterDataUrl,
         // Admin: status tetap. Penyelenggara: kembali "Menunggu" untuk diperiksa ulang.
         ...(req.user.role === "Admin"
           ? [row.status, row.reject_reason, row.reviewed_at, row.reviewed_by]

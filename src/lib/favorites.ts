@@ -10,15 +10,22 @@ import { getToken, getUser } from "./auth";
 // Favorit disimpan per akun. Belum login = tidak ada favorit.
 const keyFor = () => `wikiwave:favorites:${getUser()?.id ?? "guest"}`;
 const EVENT = "wikiwave:favorites-change"; // sinyal agar semua komponen ikut update
-export const DEFAULT_FAVORITES = [2, 3, 4, 5];
+export const DEFAULT_FAVORITES: number[] = [];
 
 function read(): number[] {
   try {
     if (!getToken()) return [];
     const raw = localStorage.getItem(keyFor());
-    return raw ? (JSON.parse(raw) as number[]) : DEFAULT_FAVORITES;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as number[];
+    // Hapus seed favorit lama, tetapi pertahankan pilihan favorit yang dibuat pengguna.
+    if (JSON.stringify(parsed) === JSON.stringify([2, 3, 4, 5])) {
+      localStorage.setItem(keyFor(), "[]");
+      return [];
+    }
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return DEFAULT_FAVORITES;
+    return [];
   }
 }
 
@@ -54,6 +61,6 @@ export function useFavorites() {
       if (!getToken()) return navigate("/login");
       write(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
     },
-    reset: () => write(DEFAULT_FAVORITES),
+    reset: () => write([]),
   };
 }

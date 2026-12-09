@@ -12,6 +12,13 @@ const statements = sql
   .filter((part) => /CREATE TABLE/i.test(part)); // lewati CREATE DATABASE / USE
 
 for (const statement of statements) await pool.query(statement);
+// Kolom poster untuk upload gambar event (aman dijalankan berulang).
+const [posterColumn] = await pool.query(
+  "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND COLUMN_NAME = 'poster_data'",
+);
+if (!posterColumn.length) {
+  await pool.query("ALTER TABLE submissions ADD COLUMN poster_data LONGTEXT NULL");
+}
 // Tabel lama belum punya status 'Menunggu Pembayaran' -> penyebab error saat admin menyetujui.
 await pool.query(
   "ALTER TABLE submissions MODIFY status ENUM('Menunggu','Menunggu Pembayaran','Disetujui','Ditolak') NOT NULL DEFAULT 'Menunggu'",

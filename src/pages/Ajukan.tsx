@@ -54,16 +54,16 @@ type PaymentMethodOption = {
 }
 
 const initialForm: FormData = {
-  title: 'Workshop Fotografi Smartphone',
-  category: 'Workshop',
-  fee: 'Rp 25.000',
-  date: 'Sab, 19 Des 2026',
-  time: '13.00 – 16.00',
-  place: 'PUT Lantai 3 PNJ, Depok',
-  description: 'Belajar komposisi dan editing foto dengan ponsel. Peserta membawa ponsel sendiri.',
-  customerName: 'Komunitas Kreatif Depok',
-  customerEmail: 'panitia@wikiwave.id',
-  customerPhone: '081234567890',
+  title: '',
+  category: '',
+  fee: '',
+  date: '',
+  time: '',
+  place: '',
+  description: '',
+  customerName: '',
+  customerEmail: '',
+  customerPhone: '',
 }
 
 const nextSteps = [
@@ -243,7 +243,8 @@ export default function Ajukan() {
     'form' | 'review' | 'payment' | 'done' | 'my_submissions' | 'verification_preview'
   >('form')
   const [form, setForm] = useState(initialForm)
-  const [plan, setPlan] = useState<'standard' | 'featured'>('featured')
+  const [posterDataUrl, setPosterDataUrl] = useState<string | null>(null)
+  const [plan, setPlan] = useState<'standard' | 'featured'>('standard')
   const [saved, setSaved] = useState(false)
   const favorites = useFavorites() // jumlah favorit sama di semua halaman
   const [agreed, setAgreed] = useState(true)
@@ -342,6 +343,7 @@ export default function Ajukan() {
         organizerName: form.customerName,
         organizerPhone: form.customerPhone,
         plan: plan === 'featured' ? 'Featured' : 'Standar',
+        posterDataUrl,
       })
       setSubmissionsList((prev) => [toItem(saved), ...prev.filter((item) => item.raw.id !== saved.id)])
       setLastRef(saved.reference ?? '')
@@ -370,6 +372,7 @@ export default function Ajukan() {
       customerName: item.organizerName,
       customerPhone: item.organizerPhone ?? prev.customerPhone,
     }))
+    setPosterDataUrl(item.posterDataUrl ?? null)
     setPaymentData(null)
     setStepMode('review')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -655,6 +658,11 @@ export default function Ajukan() {
               className="flex min-w-0 flex-col gap-6"
               onSubmit={(event) => {
                 event.preventDefault()
+                const required = [form.title, form.category, form.date, form.time, form.place, form.customerName]
+                if (required.some((value) => !value.trim())) {
+                  notify('Lengkapi judul, kategori, tanggal, waktu, tempat, dan nama penyelenggara terlebih dahulu.')
+                  return
+                }
                 setStepMode('review')
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
@@ -678,6 +686,30 @@ export default function Ajukan() {
                   onChange={updateForm}
                   multiline
                 />
+                <div className="rounded-2xl border border-dashed border-[#b8bfd6] p-4">
+                  <label className="flex cursor-pointer flex-col gap-2 text-sm font-bold text-[#2b3558]">
+                    Poster / gambar event
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0]
+                        if (!file) return
+                        if (file.size > 5 * 1024 * 1024) {
+                          notify('Ukuran poster maksimal 5 MB.')
+                          event.target.value = ''
+                          return
+                        }
+                        const reader = new FileReader()
+                        reader.onload = () => setPosterDataUrl(String(reader.result))
+                        reader.readAsDataURL(file)
+                      }}
+                      className="block w-full text-sm"
+                    />
+                  </label>
+                  {posterDataUrl && <img src={posterDataUrl} alt="Preview poster event" className="mt-3 max-h-64 w-full rounded-xl object-contain" />}
+                  <p className="mt-2 text-xs font-medium text-[#55607f]">PNG, JPG, atau WEBP · Maksimal 5 MB.</p>
+                </div>
                 <div className="border-t border-[#eef0f6] pt-4">
                   <p className="mb-3 font-extrabold text-sm text-[#0e1b3d]">Kontak Penyelenggara</p>
                   <div className="flex flex-col gap-4 sm:flex-row">
@@ -821,7 +853,7 @@ export default function Ajukan() {
                 <p className="font-medium text-sm text-[#55607f]">Setelah dikirim, kamu bisa memantau tiap tahap.</p>
                 <div className="pt-[18px]">
                   <StatusItem title="Dikirim" description="Pengajuan diterima sistem" complete number={1} />
-                  <StatusItem title="Diverifikasi admin" description="Pengecekan kelengkapan dan duplikasi" complete number={2} />
+                  <StatusItem title="Diverifikasi admin" description="Menunggu pemeriksaan kelengkapan dan duplikasi" complete={false} number={2} />
                   <StatusItem
                     title="Disetujui"
                     description={paid ? 'Event segera tayang' : 'Event tayang di beranda'}
@@ -1398,6 +1430,9 @@ export default function Ajukan() {
                   type="button"
                   onClick={() => {
                     setPaymentData(null)
+                    setForm(initialForm)
+                    setPosterDataUrl(null)
+                    setPlan('standard')
                     setStepMode('form')
                   }}
                   className="h-11 rounded-xl bg-gradient-to-r from-[#8e5bf6] to-[#be55f7] px-5 font-extrabold text-sm text-white shadow-sm hover:brightness-105"

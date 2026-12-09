@@ -24,6 +24,8 @@ export type EventItem = {
   organizer: string;
   color: string; // warna poster
   featured?: boolean; // paket Featured / Unggulan
+  posterDataUrl?: string | null;
+  taken: number;
   public: boolean; // true = terbuka umum, false = dalam kampus
   cpName: string; // nama contact person
   cpRole: string; // jabatan contact person
@@ -38,6 +40,7 @@ export type EventItem = {
 
 // Nilai bawaan supaya setiap event selalu punya isi lengkap.
 const base = {
+  taken: 0,
   public: true,
   cpName: "Panitia",
   cpRole: "Contact Person",
@@ -118,6 +121,7 @@ export function fromSubmission(s: PublicEventDto): EventItem {
     organizer: s.organizerName,
     color: COLORS[s.category] ?? "#2447d6",
     featured: s.plan === "Featured",
+    posterDataUrl: s.posterDataUrl ?? null,
     description: s.description || base.description,
     email: "",
     link: "",

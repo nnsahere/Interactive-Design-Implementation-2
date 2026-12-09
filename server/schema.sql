@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   event_time VARCHAR(40) NOT NULL,
   place VARCHAR(200) NOT NULL,
   description TEXT NULL,
+  poster_data LONGTEXT NULL,
   organizer_name VARCHAR(120) NOT NULL,
   organizer_phone VARCHAR(30) NULL,
   plan ENUM('Standar', 'Featured') NOT NULL DEFAULT 'Standar',

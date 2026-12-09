@@ -902,3 +902,48 @@
   .home-page .featured-poster { height: 190px; }
   .home-page .featured-poster strong { font-size: 30px; }
 }
+
+/* Featured event carousel */
+:where(.home-page) .featured-carousel {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+:where(.home-page) .featured-arrow {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+:where(.home-page) .featured-arrow:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+:where(.home-page) .featured-info small {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  :where(.home-page) .featured-carousel {
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 6px;
+  }
+  :where(.home-page) .featured-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+  }
+  :where(.home-page) .featured-poster {
+    height: 220px;
+  }
+}

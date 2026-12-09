@@ -30,6 +30,7 @@ export function toSubmissionDto(row) {
     time: row.event_time,
     place: row.place,
     description: row.description,
+    posterDataUrl: row.poster_data ?? null,
     organizerName: row.organizer_name,
     organizerPhone: row.organizer_phone,
     organizerEmail: row.organizer_email ?? undefined,

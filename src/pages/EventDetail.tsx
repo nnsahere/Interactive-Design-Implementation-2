@@ -95,9 +95,15 @@ export default function EventDetail() {
           <div className="columns">
             <article className="content-column">
               <section className="poster" aria-label={`Poster ${event.title}`}>
-                <img className="poster-circle circle-small" src={asset("asset1.svg")} alt="" />
-                <img className="poster-circle circle-medium" src={asset("asset32.svg")} alt="" />
-                <img className="poster-circle circle-large" src={asset("asset5.svg")} alt="" />
+                {event.posterDataUrl ? (
+                  <img src={event.posterDataUrl} alt={`Poster ${event.title}`} className="absolute inset-0 h-full w-full object-contain" />
+                ) : (
+                  <>
+                    <img className="poster-circle circle-small" src={asset("asset1.svg")} alt="" />
+                    <img className="poster-circle circle-medium" src={asset("asset32.svg")} alt="" />
+                    <img className="poster-circle circle-large" src={asset("asset5.svg")} alt="" />
+                  </>
+                )}
                 <div className="badges">
                   {event.featured && <span className="badge featured">Event Unggulan</span>}
                   <span className="badge verified">

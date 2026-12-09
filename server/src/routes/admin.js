@@ -58,10 +58,18 @@ adminRouter.patch(
   wrap(async (req, res) => {
     const id = parseId(req, res);
     if (id === null) return;
-    const [cur] = await pool.execute("SELECT status FROM submissions WHERE id = ?", [id]);
-    if (!cur[0]) return fail(res, 404, "Pengajuan tidak ditemukan.");
-    if (cur[0].status === "Disetujui") return fail(res, 409, "Pengajuan ini sudah dibayar dan tayang.");
-    return review(res, id, "Menunggu Pembayaran", null, req.user.id, "Pengajuan disetujui, menunggu pembayaran.");
+    const [result] = await pool.execute(
+      `UPDATE submissions SET status = 'Menunggu Pembayaran', reject_reason = NULL,
+       reviewed_at = NOW(), reviewed_by = ? WHERE id = ? AND status = 'Menunggu'`,
+      [req.user.id, id],
+    );
+    if (result.affectedRows === 0) {
+      const [cur] = await pool.execute("SELECT status FROM submissions WHERE id = ?", [id]);
+      if (!cur[0]) return fail(res, 404, "Pengajuan tidak ditemukan.");
+      return fail(res, 409, "Pengajuan ini sudah diproses. Persetujuan tidak dapat diulang.");
+    }
+    const [rows] = await pool.execute(`${SELECT_WITH_EMAIL} WHERE s.id = ?`, [id]);
+    return ok(res, toSubmissionDto(rows[0]), "Pengajuan disetujui, menunggu pembayaran.");
   }),
 );
 

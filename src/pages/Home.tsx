@@ -86,8 +86,14 @@ function EventCard({
       onKeyDown={handleKeyDown}
     >
       <div className="poster" style={{ backgroundColor: item.color }}>
-        <img className="poster-ring ring-one" src={`${A}/asset24.svg`} alt="" />
-        <img className="poster-ring ring-two" src={`${A}/asset9.svg`} alt="" />
+        {item.posterDataUrl ? (
+          <img src={item.posterDataUrl} alt={`Poster ${item.title}`} className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <>
+            <img className="poster-ring ring-one" src={`${A}/asset24.svg`} alt="" />
+            <img className="poster-ring ring-two" src={`${A}/asset9.svg`} alt="" />
+          </>
+        )}
         <div className="poster-pills">
           <span>{item.category}</span>
           {item.featured && <span className="featured">Unggulan</span>}
@@ -139,6 +145,12 @@ export default function Home() {
   const events = useAllEvents(); // event contoh + event yang sudah disetujui admin
   const favorites = useFavorites(); // favorit tersimpan di browser
   const [menuOpen, setMenuOpen] = useState(false);
+  const featuredEvents = useMemo(
+    () => [...events.filter((event) => event.featured), ...events.filter((event) => !event.featured)],
+    [events],
+  );
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const featuredItem = featuredEvents[featuredIndex] ?? featuredEvents[0];
 
   const filtered = useMemo(
     () =>
@@ -228,30 +240,50 @@ export default function Home() {
               <button>Cari Event</button>
             </form>
           </div>
-          <a
-            className="featured-card"
-            href="/event/1"
-            aria-label="Lihat Seminar AI"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/event/1");
-            }}
-          >
-            <div className="featured-poster">
-              <img className="ellipse small" src={`${A}/asset14.svg`} alt="" />
-              <img className="ellipse large" src={`${A}/asset31.svg`} alt="" />
-              <strong>Seminar AI</strong>
+          {featuredItem && (
+            <div className="featured-carousel">
+              <button
+                type="button"
+                className="featured-arrow"
+                aria-label="Event sebelumnya"
+                onClick={() => setFeaturedIndex((index) => (index - 1 + featuredEvents.length) % featuredEvents.length)}
+                disabled={featuredEvents.length < 2}
+              >‹</button>
+              <a
+                className="featured-card"
+                href={`/event/${featuredItem.id}`}
+                aria-label={`Lihat ${featuredItem.title}`}
+                onClick={(e) => { e.preventDefault(); navigate(`/event/${featuredItem.id}`); }}
+              >
+                <div className="featured-poster" style={{ backgroundColor: featuredItem.color }}>
+                  {featuredItem.posterDataUrl ? (
+                    <img src={featuredItem.posterDataUrl} alt={`Poster ${featuredItem.title}`} className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <>
+                      <img className="ellipse small" src={`${A}/asset14.svg`} alt="" />
+                      <img className="ellipse large" src={`${A}/asset31.svg`} alt="" />
+                      <strong>{featuredItem.posterTitle}</strong>
+                    </>
+                  )}
+                </div>
+                <div className="featured-info">
+                  <div>
+                    <h2>{featuredItem.title}</h2>
+                    <p>{featuredItem.date} · {featuredItem.place}</p>
+                    <small>{featuredIndex + 1} / {featuredEvents.length} · {featuredItem.featured ? "Featured" : "Event lainnya"}</small>
+                  </div>
+                  <span><img src={`${A}/asset25.svg`} alt="" /></span>
+                </div>
+              </a>
+              <button
+                type="button"
+                className="featured-arrow"
+                aria-label="Event berikutnya"
+                onClick={() => setFeaturedIndex((index) => (index + 1) % featuredEvents.length)}
+                disabled={featuredEvents.length < 2}
+              >›</button>
             </div>
-            <div className="featured-info">
-              <div>
-                <h2>Seminar AI: Masa Depan Kerja Kreatif</h2>
-                <p>Sab, 28 Nov 2026 · Auditorium PNJ, Depok</p>
-              </div>
-              <span>
-                <img src={`${A}/asset25.svg`} alt="" />
-              </span>
-            </div>
-          </a>
+          )}
         </div>
       </section>
 

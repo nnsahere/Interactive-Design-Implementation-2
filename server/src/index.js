@@ -54,7 +54,7 @@ app.use("/webapi", express.raw({ type: "*/*", limit: "1mb" }), async (req, res) 
   }
 });
 
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({ limit: "8mb" }));
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "no-store");

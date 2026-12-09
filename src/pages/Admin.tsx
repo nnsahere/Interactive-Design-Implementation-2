@@ -71,7 +71,7 @@ function Admin() {
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // Form tambah/edit event oleh admin: form = data isian, editId = null berarti "tambah baru"
-  const emptyForm = { title: "", category: "Seminar", date: "", time: "", place: "", fee: "Gratis", description: "", organizerName: "", organizerPhone: "" };
+  const emptyForm = { title: "", category: "", date: "", time: "", place: "", fee: "", description: "", organizerName: "", organizerPhone: "", posterDataUrl: null as string | null };
   const [form, setForm] = useState<typeof emptyForm | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
 
@@ -82,6 +82,7 @@ function Admin() {
         if (cancelled) return;
         setEvents(rows);
         setSelectedId(rows[0]?.id ?? null);
+        setChecks(rows[0] && rows[0].status !== "Menunggu" ? [true, true, true, true, true] : [true, true, true, true, false]);
         setLoading(false);
       })
       .catch((error) => {
@@ -115,7 +116,8 @@ function Admin() {
 
   function selectEvent(id: number) {
     setSelectedId(id);
-    setChecks([true, true, true, true, false]);
+    const event = events.find((item) => item.id === id);
+    setChecks(event && event.status !== "Menunggu" ? [true, true, true, true, true] : [true, true, true, true, false]);
     setReason(null);
     setNotice(null);
   }
@@ -474,6 +476,13 @@ function Admin() {
                   ))}
                 </dl>
 
+                {selected.posterDataUrl && (
+                  <div className="mt-4">
+                    <h3 className={`${font.extrabold} mb-2 text-[11px] tracking-[1px] text-[#55607f]`}>POSTER EVENT</h3>
+                    <img src={selected.posterDataUrl} alt={`Poster ${selected.title}`} className="max-h-72 w-full rounded-xl border border-[#e3e6ef] object-contain" />
+                  </div>
+                )}
+
                 {selected.status === "Ditolak" && selected.rejectReason && (
                   <p
                     className={`${font.semibold} mt-3 rounded-xl bg-[#fdeeec] px-3 py-2 text-[12px] text-[#9b1c12]`}
@@ -511,6 +520,7 @@ function Admin() {
                       <input
                         type="checkbox"
                         checked={checks[index]}
+                        disabled={selected.status !== "Menunggu"}
                         onChange={() =>
                           setChecks((current) =>
                             current.map((value, itemIndex) =>
@@ -543,11 +553,11 @@ function Admin() {
                 <div className="mt-4 grid grid-cols-2 gap-[10px]">
                   <button
                     type="button"
-                    disabled={!allChecked || saving}
+                    disabled={!allChecked || saving || selected.status !== "Menunggu"}
                     onClick={() => updateStatus("Disetujui")}
                     className={`${font.extrabold} h-12 rounded-xl bg-[#0b6b42] text-[14px] text-white transition-colors hover:bg-[#085535] disabled:cursor-not-allowed disabled:bg-[#c9cfe0]`}
                   >
-                    {saving ? "Menyimpan…" : "Setujui"}
+                    {saving ? "Menyimpan…" : selected.status === "Menunggu" ? "Setujui" : "Sudah diproses"}
                   </button>
                   <button
                     type="button"
@@ -562,7 +572,7 @@ function Admin() {
                   type="button"
                   onClick={() => {
                     setEditId(selected.id);
-                    setForm({ title: selected.title, category: selected.category, date: selected.date, time: selected.time, place: selected.place, fee: selected.fee, description: selected.description ?? "", organizerName: selected.organizerName, organizerPhone: selected.organizerPhone ?? "" });
+                    setForm({ title: selected.title, category: selected.category, date: selected.date, time: selected.time, place: selected.place, fee: selected.fee, description: selected.description ?? "", organizerName: selected.organizerName, organizerPhone: selected.organizerPhone ?? "", posterDataUrl: selected.posterDataUrl ?? null });
                   }}
                   className={`${font.bold} mt-[10px] h-11 w-full rounded-xl border border-[#d5daea] bg-white text-[14px] hover:border-[#2447d6]`}
                 >
@@ -637,6 +647,27 @@ function Admin() {
             <label className="mt-3 block text-sm font-semibold">
               Deskripsi
               <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} className="mt-1 w-full rounded-xl border border-[#d5daea] p-3 font-normal" />
+            </label>
+            <label className="mt-3 block text-sm font-semibold">
+              Poster / gambar event
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  if (file.size > 5 * 1024 * 1024) {
+                    setNotice("Ukuran poster maksimal 5 MB.");
+                    event.target.value = "";
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onload = () => setForm((current) => current ? { ...current, posterDataUrl: String(reader.result) } : current);
+                  reader.readAsDataURL(file);
+                }}
+                className="mt-1 block w-full font-normal"
+              />
+              {form.posterDataUrl && <img src={form.posterDataUrl} alt="Preview poster event" className="mt-3 max-h-56 w-full rounded-xl object-contain" />}
             </label>
             <div className="mt-5 flex justify-end gap-2.5">
               <button type="button" onClick={() => setForm(null)} className="h-11 rounded-xl border border-[#d5daea] px-5 text-sm font-bold">Batal</button>

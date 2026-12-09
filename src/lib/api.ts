@@ -36,6 +36,7 @@ export type SubmissionDto = {
   rejectReason: string | null;
   createdAt: string;
   reviewedAt: string | null;
+  posterDataUrl?: string | null;
 };
 
 export type CreateSubmissionInput = {
@@ -50,6 +51,7 @@ export type CreateSubmissionInput = {
   organizerPhone: string;
   plan: "Standar" | "Featured";
   paymentReference?: string;
+  posterDataUrl?: string | null;
 };
 
 async function request<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
@@ -137,7 +139,7 @@ export function deleteAccount() {
 // Event yang sudah DISETUJUI admin, dipakai Beranda & halaman detail.
 export type PublicEventDto = Pick<
   SubmissionDto,
-  "id" | "title" | "category" | "fee" | "date" | "time" | "place" | "description" | "organizerName" | "organizerPhone" | "plan"
+  "id" | "title" | "category" | "fee" | "date" | "time" | "place" | "description" | "organizerName" | "organizerPhone" | "plan" | "posterDataUrl"
 >;
 
 export function publicEvents() {
@@ -150,7 +152,7 @@ export function publicEvent(id: number) {
 
 // --- Edit / hapus event ---
 export type EditSubmissionInput = Partial<
-  Pick<SubmissionDto, "title" | "category" | "fee" | "date" | "time" | "place" | "description">
+  Pick<SubmissionDto, "title" | "category" | "fee" | "date" | "time" | "place" | "description" | "posterDataUrl">
 >;
 
 /** Penyelenggara mengedit event miliknya (status kembali Menunggu). */
