@@ -444,3 +444,6 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* Background login dan daftar, menggunakan aset lokal. */
+.login-page .brand-panel { background:linear-gradient(180deg,rgba(14,27,61,.25),rgba(14,27,61,.78)),url('/assets/bglogin.jpeg') center / cover no-repeat,#0e1b3d; }
+.login-page .brand-panel .circle { display:none; }

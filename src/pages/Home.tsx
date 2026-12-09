@@ -265,7 +265,7 @@ export default function Home() {
                 aria-label="Event sebelumnya"
                 onClick={() => setFeaturedIndex((index) => (index - 1 + featuredEvents.length) % featuredEvents.length)}
                 disabled={featuredEvents.length < 2}
-              >‹</button>
+              ><img src={`${A}/asset25.svg`} alt="" /></button>
               <a
                 key={featuredItem.id} className="featured-card"
                 href={`/event/${featuredItem.id}`}
@@ -298,7 +298,7 @@ export default function Home() {
                 aria-label="Event berikutnya"
                 onClick={() => setFeaturedIndex((index) => (index + 1) % featuredEvents.length)}
                 disabled={featuredEvents.length < 2}
-              >›</button>
+              ><img src={`${A}/asset25.svg`} alt="" /></button>
             </div>
           )}
         </div>
@@ -381,18 +381,20 @@ export default function Home() {
             <h2>Bukan sekadar daftar event.</h2>
             <p>
               Campus Event membantu mahasiswa memilih dan mengatur event, dan membantu penyelenggara
-              tayang dengan cara yang jelas. Coba tiap fitur lewat tautan di sebelah kanan.
+              tayang dengan cara yang jelas. Coba fitur yang tersedia lewat tautan di sebelah kanan.
             </p>
           </div>
           <div className="feature-list">
             {features.map(([title, description], index) => (
               <div className={`feature`} key={title}>
                 <div className="feature-demo">
-                  <span>
+                  <span className="feature-copy">
                     <strong>{title}</strong>
                     <small>{description}</small>
-                    <Link className="feature-demo-link" to={["/jadwalku", "/#events", "/ajukan"][index] ?? "/#events"}>{["Coba fitur Jadwalku", "Jelajahi event", "Coba ajukan event"][index] ?? "Lihat fitur"} ↗</Link>
                   </span>
+                  {index === 0 || index === 2 || index === 3 ? (
+                    <Link className="feature-demo-link" to={index === 0 ? "/jadwalku" : index === 2 ? "/ajukan" : "/admin"}>Coba demo <img src={`${A}/asset25.svg`} alt="" /></Link>
+                  ) : null}
                 </div>
               </div>
             ))}

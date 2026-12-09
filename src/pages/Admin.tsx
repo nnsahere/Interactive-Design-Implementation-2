@@ -66,7 +66,7 @@ function Admin() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [checks, setChecks] = useState([true, true, true, true, false]);
+  const [checks, setChecks] = useState([false, false, false, false, false]);
   const [reason, setReason] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -82,7 +82,7 @@ function Admin() {
         if (cancelled) return;
         setEvents(rows);
         setSelectedId(rows[0]?.id ?? null);
-        setChecks(rows[0] && rows[0].status !== "Menunggu" ? [true, true, true, true, true] : [true, true, true, true, false]);
+        setChecks([false, false, false, false, false]);
         setLoading(false);
       })
       .catch((error) => {
@@ -116,8 +116,7 @@ function Admin() {
 
   function selectEvent(id: number) {
     setSelectedId(id);
-    const event = events.find((item) => item.id === id);
-    setChecks(event && event.status !== "Menunggu" ? [true, true, true, true, true] : [true, true, true, true, false]);
+    setChecks([false, false, false, false, false]);
     setReason(null);
     setNotice(null);
   }

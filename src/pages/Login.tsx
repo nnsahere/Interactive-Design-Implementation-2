@@ -108,7 +108,6 @@ export default function Login() {
             <input
               name="email"
               type="email"
-              placeholder="nama@mhs.pnj.ac.id"
               autoComplete="email"
               required
             />

@@ -1027,3 +1027,14 @@ article:has(.wikiwave-manage-menu[open]) {
 .home-page .featured-carousel .featured-arrow:last-child { right: 8px; }
 @media(min-width: 1001px) { .home-page .hero-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 7vw, 100px); } }
 .home-page .event-card .poster:has(img.object-cover)::after { background: linear-gradient(transparent 25%, rgba(0,0,0,.88)); }
+
+.home-page .feature-demo { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; padding:24px 0; }
+.home-page .feature-copy { display:flex; flex-direction:column; gap:8px; max-width:75%; }
+.home-page .feature-demo-link { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; margin-top:4px; text-decoration:none; }
+.home-page .feature-demo-link img { width:18px; height:18px; filter:brightness(0) saturate(100%) invert(24%) sepia(91%) saturate(2500%) hue-rotate(220deg); }
+.home-page .feature-demo-link:hover { text-decoration:underline; }
+.home-page .featured-carousel .featured-arrow { display:grid; place-items:center; width:34px; height:34px; top:36%; transform:translateY(-50%); background:rgba(14,27,61,.65); border:1px solid rgba(255,255,255,.45); box-shadow:none; }
+.home-page .featured-carousel .featured-arrow:hover:not(:disabled) { background:#0e1b3d; }
+.home-page .featured-arrow img { width:18px; height:18px; }
+.home-page .featured-arrow:first-child img { transform:rotate(180deg); }
+@media(max-width:600px) { .home-page .feature-demo { flex-wrap:wrap; gap:10px; } .home-page .feature-copy { max-width:100%; } }
