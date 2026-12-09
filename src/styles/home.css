@@ -887,3 +887,18 @@
 .home-page .nav-spacer { height: 84px; }
 
 @media (max-width: 760px) { .home-page .nav-spacer { height: 72px; } }
+
+/* ===== Responsive HP: hero section ===== */
+.home-page { overflow-x: clip; }
+@media (max-width: 760px) {
+  .home-page .hero { min-height: 0; padding-bottom: 40px; }
+  .home-page .hero-row { padding-top: 28px; gap: 28px; }
+  .home-page .hero-copy { gap: 16px; }
+  .home-page .hero-copy h1 { font-size: clamp(38px, 11.5vw, 54px); line-height: 1.04; letter-spacing: -1.6px; }
+  .home-page .hero-copy > p { font-size: 16px; line-height: 25px; }
+  .home-page .hero-ring.outer { width: 360px; height: 360px; left: 40%; top: 55%; opacity: .5; }
+  .home-page .hero-ring.accent { width: 300px; height: 300px; left: 52%; top: 62%; opacity: .5; }
+  .home-page .featured-card { max-width: 100%; }
+  .home-page .featured-poster { height: 190px; }
+  .home-page .featured-poster strong { font-size: 30px; }
+}

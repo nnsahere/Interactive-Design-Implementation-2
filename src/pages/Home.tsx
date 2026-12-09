@@ -39,9 +39,6 @@ const features = [
   ],
 ];
 
-// Tujuan tombol "Coba demo": Jadwalku, detail event, form ajukan (penyelenggara), panel admin
-const demoRoutes = ["/jadwalku", "/event/1", "/ajukan", "/admin"];
-
 const steps = [
   ["Ajukan event", "Isi data, unggah poster, pilih paket."],
   ["Diverifikasi admin", "Admin memeriksa dan menyetujui, atau menolak dengan alasan."],
@@ -342,18 +339,14 @@ export default function Home() {
             {features.map(([title, description], index) => (
               <div className={`feature`} key={title}>
                 <button
-                  // "Coba demo" membuka halaman fitur yang sesuai
-                  onClick={() => index < demoRoutes.length && navigate(demoRoutes[index])}
+                  type="button"
+                  style={{ cursor: "default" }}
+                  tabIndex={-1}
                 >
                   <span>
                     <strong>{title}</strong>
                     <small>{description}</small>
                   </span>
-                  {index < 4 && (
-                    <em>
-                      Coba demo <img src={`${A}/asset11.svg`} alt="" />
-                    </em>
-                  )}
                 </button>
               </div>
             ))}
