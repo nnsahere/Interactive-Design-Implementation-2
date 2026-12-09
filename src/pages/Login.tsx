@@ -48,7 +48,7 @@ export default function Login() {
 
       // Tab yang dipilih harus cocok dengan peran asli akun (peran ditentukan server).
       if (user.role !== "Admin" && user.role !== role) {
-        announce(`Akun ini terdaftar sebagai ${user.role}. Pilih tab ${user.role}.`);
+        announce(`Akun ini terdaftar sebagai ${user.role === "Mahasiswa" ? "Umum" : user.role}. Pilih tab ${user.role === "Mahasiswa" ? "Umum" : user.role}.`);
         return;
       }
 
@@ -98,13 +98,13 @@ export default function Login() {
                 key={item}
                 onClick={() => setRole(item)}
               >
-                {item}
+                {item === "Mahasiswa" ? "Umum" : item}
               </button>
             ))}
           </div>
 
           <label className="field">
-            <span>Email kampus</span>
+            <span>Email</span>
             <input
               name="email"
               type="email"
