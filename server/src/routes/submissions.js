@@ -82,10 +82,10 @@ submissionsRouter.post(
           data.organizerPhone,
           data.plan,
           data.paymentReference,
-          // Poster opsional; validasi format dan ukuran dilakukan sebelum penyimpanan.
-          data.posterDataUrl,
-          // Event yang ditambahkan Admin langsung tayang (tanpa pembayaran/verifikasi)
+          // Event Admin langsung tayang, Organizer menunggu verifikasi.
           req.user.role === "Admin" ? "Disetujui" : "Menunggu",
+          // Poster opsional.
+          data.posterDataUrl,
         ],
       );
       insertId = result.insertId;
