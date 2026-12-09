@@ -388,7 +388,7 @@ export default function Home() {
         </div>
       </section>
 
-      {canSubmitEvents() && <section id="submit" className="cta-section">
+      <section id="submit" className="cta-section">
         <div className="container cta">
           <div className="cta-top">
             <div>
@@ -398,7 +398,7 @@ export default function Home() {
                 atau Featured saat mengajukan.
               </p>
             </div>
-            {canSubmitEvents() && <button onClick={() => navigate("/ajukan")}>Ajukan Event</button>}
+            <button onClick={() => navigate(canSubmitEvents() ? "/ajukan" : "/login?organizer=1")}>Ajukan Event</button>
           </div>
           <div className="steps">
             {steps.map(([title, text], i) => (
@@ -409,7 +409,7 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>}
+      </section>
 
       <footer>
         <div className="container footer-inner">

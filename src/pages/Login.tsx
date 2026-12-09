@@ -2,7 +2,7 @@
 // Login.tsx — Halaman masuk (email/password atau Google).
 // =============================================================
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import GoogleButton from "./GoogleButton";
 import { googleRequest, loginRequest } from "../lib/api";
 import { homeForRole, saveSession } from "../lib/auth";
@@ -13,7 +13,9 @@ type Role = (typeof roles)[number];
 
 export default function Login() {
   const navigate = useNavigate();
-  const [role, setRole] = useState<Role>("Mahasiswa");
+  const [params] = useSearchParams();
+  const organizerRequired = params.get("organizer") === "1";
+  const [role, setRole] = useState<Role>(organizerRequired ? "Penyelenggara" : "Mahasiswa");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -86,6 +88,7 @@ export default function Login() {
           <header className="form-heading">
             <h2>Selamat datang&nbsp; 🎊</h2>
             <p>Masuk ke akun wikiwave kamu.</p>
+            {organizerRequired && <p role="status" style={{ background: "#eef0ff", color: "#263a9b", padding: "12px", borderRadius: "8px" }}>Untuk mengajukan event, masuk atau buat akun Penyelenggara terlebih dahulu.</p>}
           </header>
 
           <div className="role-tabs" role="tablist" aria-label="Pilih peran">
@@ -108,6 +111,7 @@ export default function Login() {
             <input
               name="email"
               type="email"
+              placeholder="nama@mhs.pnj.ac.id"
               autoComplete="email"
               required
             />
