@@ -38,7 +38,7 @@ app.use(cors({ origin: allowedOrigins }));
 // Diletakkan sebelum express.json supaya isi request diteruskan apa adanya.
 app.use("/webapi", express.raw({ type: "*/*", limit: "1mb" }), async (req, res) => {
   try {
-    const upstream = await fetch(`https://tlsagritech.cloud${req.url}`, {
+    const upstream = await fetch(`https://tlsagritech.cloud${req.originalUrl}`, {
       method: req.method,
       headers: {
         accept: req.get("accept") ?? "application/json",
